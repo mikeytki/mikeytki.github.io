@@ -16,17 +16,17 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
   <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f9fafb">
   <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#000">
-  <title>Linux shell - MiKey</title>
+  <title>Linux Shell 常用命令速查 - MiKey</title>
   
-    <meta name="description" content="https:&#x2F;&#x2F;blog.csdn.net&#x2F;weixin_38883338&#x2F;article&#x2F;details&#x2F;82079524?ops_request_misc&#x3D;%257B%2522request%255Fid%2522%253A%2522f6b9a22b309034be0363b02dffbeb9b4%2522%252C%2522scm%2522%253A%252220140713.130102">
+    <meta name="description" content="Linux Shell 是系统管理员和开发者的必备技能。本文整理了日常工作中最常用的 Shell 命令，涵盖文件操作、权限管理、进程管理等方面，方便快速查阅。">
 <meta property="og:type" content="article">
-<meta property="og:title" content="Linux shell">
+<meta property="og:title" content="Linux Shell 常用命令速查">
 <meta property="og:url" content="http://mikeytki.github.io/posts/b1ad0e26/index.html">
 <meta property="og:site_name" content="MiKey">
-<meta property="og:description" content="https:&#x2F;&#x2F;blog.csdn.net&#x2F;weixin_38883338&#x2F;article&#x2F;details&#x2F;82079524?ops_request_misc&#x3D;%257B%2522request%255Fid%2522%253A%2522f6b9a22b309034be0363b02dffbeb9b4%2522%252C%2522scm%2522%253A%252220140713.130102">
+<meta property="og:description" content="Linux Shell 是系统管理员和开发者的必备技能。本文整理了日常工作中最常用的 Shell 命令，涵盖文件操作、权限管理、进程管理等方面，方便快速查阅。">
 <meta property="og:locale" content="zh_CN">
 <meta property="article:published_time" content="2024-10-20T07:19:14.000Z">
-<meta property="article:modified_time" content="2025-05-26T05:53:05.126Z">
+<meta property="article:modified_time" content="2025-12-27T17:08:14.253Z">
 <meta property="article:author" content="Mikey">
 <meta property="article:tag" content="Linux">
 <meta property="article:tag" content="shell">
@@ -63,7 +63,7 @@
 <div class="search-wrapper" id="search-wrapper"><form class="search-form"><a class="search-button" onclick="document.getElementById(&quot;search-input&quot;).focus();"><svg t="1705074644177" viewBox="0 0 1025 1024" version="1.1" xmlns="http://www.w3.org/2000/svg" p-id="1560" width="200" height="200"><path d="M1008.839137 935.96571L792.364903 719.491476a56.783488 56.783488 0 0 0-80.152866 0 358.53545 358.53545 0 1 1 100.857314-335.166073 362.840335 362.840335 0 0 1-3.689902 170.145468 51.248635 51.248635 0 1 0 99.217358 26.444296 462.057693 462.057693 0 1 0-158.255785 242.303546l185.930047 185.725053a51.248635 51.248635 0 0 0 72.568068 0 51.248635 51.248635 0 0 0 0-72.978056z" p-id="1561"></path><path d="M616.479587 615.969233a50.428657 50.428657 0 0 0-61.498362-5.534852 174.655348 174.655348 0 0 1-177.525271 3.484907 49.403684 49.403684 0 0 0-58.833433 6.76482l-3.074918 2.869923a49.403684 49.403684 0 0 0 8.609771 78.10292 277.767601 277.767601 0 0 0 286.992355-5.739847 49.403684 49.403684 0 0 0 8.404776-76.667958z" p-id="1562"></path></svg></a><input type="text" class="search-input" id="search-input" placeholder="站内搜索"></form><div id="search-result"></div><div class="search-no-result">没有找到内容！</div></div>
 
 
-<nav class="menu dis-select"><a class="nav-item active" title="博客" href="/" style="color:#1BCDFC"><svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"><path fill="currentColor" fill-rule="evenodd" d="M5.879 2.879C5 3.757 5 5.172 5 8v8c0 2.828 0 4.243.879 5.121C6.757 22 8.172 22 11 22h2c2.828 0 4.243 0 5.121-.879C19 20.243 19 18.828 19 16V8c0-2.828 0-4.243-.879-5.121C17.243 2 15.828 2 13 2h-2c-2.828 0-4.243 0-5.121.879M8.25 17a.75.75 0 0 1 .75-.75h3a.75.75 0 0 1 0 1.5H9a.75.75 0 0 1-.75-.75M9 12.25a.75.75 0 0 0 0 1.5h6a.75.75 0 0 0 0-1.5zM8.25 9A.75.75 0 0 1 9 8.25h6a.75.75 0 0 1 0 1.5H9A.75.75 0 0 1 8.25 9" clip-rule="evenodd"/><path fill="currentColor" d="M5.235 4.058C5 4.941 5 6.177 5 8v8c0 1.823 0 3.058.235 3.942L5 19.924c-.975-.096-1.631-.313-2.121-.803C2 18.243 2 16.828 2 14v-4c0-2.829 0-4.243.879-5.121c.49-.49 1.146-.707 2.121-.803zm13.53 15.884C19 19.058 19 17.822 19 16V8c0-1.823 0-3.059-.235-3.942l.235.018c.975.096 1.631.313 2.121.803C22 5.757 22 7.17 22 9.999v4c0 2.83 0 4.243-.879 5.122c-.49.49-1.146.707-2.121.803z" opacity=".5"/></svg></a><a class="nav-item" title="文档" href="/wiki/" style="color:#3DC550"><svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"><path fill="currentColor" fill-rule="evenodd" d="M14.25 4.48v3.057c0 .111 0 .27.02.406a.936.936 0 0 0 .445.683a.96.96 0 0 0 .783.072c.13-.04.272-.108.378-.159L17 8.005l1.124.534c.106.05.248.119.378.16a.958.958 0 0 0 .783-.073a.936.936 0 0 0 .444-.683c.021-.136.021-.295.021-.406V3.031c.113-.005.224-.01.332-.013C21.154 2.98 22 3.86 22 4.933v11.21c0 1.112-.906 2.01-2.015 2.08c-.97.06-2.108.179-2.985.41c-1.082.286-1.99 1.068-3.373 1.436c-.626.167-1.324.257-1.627.323V5.174c.32-.079 1.382-.203 1.674-.371c.184-.107.377-.216.576-.323m5.478 8.338a.75.75 0 0 1-.546.91l-4 1a.75.75 0 0 1-.364-1.456l4-1a.75.75 0 0 1 .91.546" clip-rule="evenodd"/><path fill="currentColor" d="M18.25 3.151c-.62.073-1.23.18-1.75.336a8.2 8.2 0 0 0-.75.27v3.182l.75-.356l.008-.005a1.13 1.13 0 0 1 .492-.13c.047 0 .094.004.138.01c.175.029.315.1.354.12l.009.005l.749.356V3.647z"/><path fill="currentColor" d="M12 5.214c-.334-.064-1.057-.161-1.718-.339C8.938 4.515 8.05 3.765 7 3.487c-.887-.234-2.041-.352-3.018-.412C2.886 3.007 2 3.9 2 4.998v11.146c0 1.11.906 2.01 2.015 2.079c.97.06 2.108.179 2.985.41c.486.129 1.216.431 1.873.726c1.005.451 2.052.797 3.127 1.034z" opacity=".5"/><path fill="currentColor" d="M4.273 12.818a.75.75 0 0 1 .91-.545l4 1a.75.75 0 1 1-.365 1.455l-4-1a.75.75 0 0 1-.545-.91m.909-4.545a.75.75 0 1 0-.364 1.455l4 1a.75.75 0 0 0 .364-1.455z"/></svg></a><a class="nav-item" title="探索" href="/explore/" style="color:#FA6400"><svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"><path fill="currentColor" d="M20 12a8 8 0 1 1-16 0a8 8 0 0 1 16 0" opacity=".5"/><path fill="currentColor" d="M17.712 5.453c1.047-.193 2.006-.259 2.797-.152c.77.103 1.536.393 1.956 1.064c.446.714.312 1.542-.012 2.258c-.33.728-.918 1.499-1.672 2.268c-1.516 1.547-3.836 3.226-6.597 4.697c-2.763 1.472-5.495 2.484-7.694 2.92c-1.095.217-2.098.299-2.923.201c-.8-.095-1.6-.383-2.032-1.075c-.47-.752-.296-1.63.07-2.379c.375-.768 1.032-1.586 1.872-2.403L4 12.416c0 .219.083.71.168 1.146c.045.23.09.444.123.596c-.652.666-1.098 1.263-1.339 1.756c-.277.567-.208.825-.145.925c.072.116.305.305.937.38c.609.073 1.44.018 2.455-.183c2.02-.4 4.613-1.351 7.28-2.772c2.667-1.42 4.85-3.015 6.23-4.423c.694-.707 1.15-1.334 1.377-1.836c.233-.515.167-.75.107-.844c-.07-.112-.289-.294-.883-.374c-.542-.072-1.272-.041-2.163.112L16.87 5.656c.338-.101.658-.17.842-.203"/></svg></a><a class="nav-item" title="社交" href="/friends/" style="color:#F44336"><svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"><path fill="currentColor" d="m13.629 20.472l-.542.916c-.483.816-1.69.816-2.174 0l-.542-.916c-.42-.71-.63-1.066-.968-1.262c-.338-.197-.763-.204-1.613-.219c-1.256-.021-2.043-.098-2.703-.372a5 5 0 0 1-2.706-2.706C2 14.995 2 13.83 2 11.5v-1c0-3.273 0-4.91.737-6.112a5 5 0 0 1 1.65-1.651C5.59 2 7.228 2 10.5 2h3c3.273 0 4.91 0 6.113.737a5 5 0 0 1 1.65 1.65C22 5.59 22 7.228 22 10.5v1c0 2.33 0 3.495-.38 4.413a5 5 0 0 1-2.707 2.706c-.66.274-1.447.35-2.703.372c-.85.015-1.275.022-1.613.219c-.338.196-.548.551-.968 1.262" opacity=".5"/><path fill="currentColor" d="M10.99 14.308c-1.327-.978-3.49-2.84-3.49-4.593c0-2.677 2.475-3.677 4.5-1.609c2.025-2.068 4.5-1.068 4.5 1.609c0 1.752-2.163 3.615-3.49 4.593c-.454.335-.681.502-1.01.502c-.329 0-.556-.167-1.01-.502"/></svg></a><a class="nav-item" title="音乐" href="/music/" style="color:#34eb5e"><img no-lazy src="https://gcore.jsdelivr.net/gh/cdn-x/placeholder@1.0.12/social/3845874.svg" / onerror="javascript:this.classList.add('error');this.src='https://gcore.jsdelivr.net/gh/cdn-x/placeholder@1.0.12/image/2659360.svg';"></a><a class="nav-item" title="undefined" target="_blank" rel="noopener" href="https://github.com/mikeytki/mikeytki.github.io"><img src="https://cdn.jsdmirror.com/gh/mikeytki/CDN@main/img/github.svg"/></a><a class="nav-item" title="摄影" href="/Gallery/"><img src="https://cdn.jsdmirror.com/gh/cdn-x/placeholder@1.0.12/social/3616429.svg"/></a><a class="nav-item" title="关于" href="/about/#comments"><img src="https://cdn.jsdmirror.com/gh/cdn-x/placeholder@1.0.12/social/942ebbf1a4b91.svg"/></a></nav>
+<nav class="menu dis-select"><a class="nav-item active" title="博客" href="/" style="color:#1BCDFC"><svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"><path fill="currentColor" fill-rule="evenodd" d="M5.879 2.879C5 3.757 5 5.172 5 8v8c0 2.828 0 4.243.879 5.121C6.757 22 8.172 22 11 22h2c2.828 0 4.243 0 5.121-.879C19 20.243 19 18.828 19 16V8c0-2.828 0-4.243-.879-5.121C17.243 2 15.828 2 13 2h-2c-2.828 0-4.243 0-5.121.879M8.25 17a.75.75 0 0 1 .75-.75h3a.75.75 0 0 1 0 1.5H9a.75.75 0 0 1-.75-.75M9 12.25a.75.75 0 0 0 0 1.5h6a.75.75 0 0 0 0-1.5zM8.25 9A.75.75 0 0 1 9 8.25h6a.75.75 0 0 1 0 1.5H9A.75.75 0 0 1 8.25 9" clip-rule="evenodd"/><path fill="currentColor" d="M5.235 4.058C5 4.941 5 6.177 5 8v8c0 1.823 0 3.058.235 3.942L5 19.924c-.975-.096-1.631-.313-2.121-.803C2 18.243 2 16.828 2 14v-4c0-2.829 0-4.243.879-5.121c.49-.49 1.146-.707 2.121-.803zm13.53 15.884C19 19.058 19 17.822 19 16V8c0-1.823 0-3.059-.235-3.942l.235.018c.975.096 1.631.313 2.121.803C22 5.757 22 7.17 22 9.999v4c0 2.83 0 4.243-.879 5.122c-.49.49-1.146.707-2.121.803z" opacity=".5"/></svg></a><a class="nav-item" title="文档" href="/wiki/" style="color:#3DC550"><svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"><path fill="currentColor" fill-rule="evenodd" d="M14.25 4.48v3.057c0 .111 0 .27.02.406a.936.936 0 0 0 .445.683a.96.96 0 0 0 .783.072c.13-.04.272-.108.378-.159L17 8.005l1.124.534c.106.05.248.119.378.16a.958.958 0 0 0 .783-.073a.936.936 0 0 0 .444-.683c.021-.136.021-.295.021-.406V3.031c.113-.005.224-.01.332-.013C21.154 2.98 22 3.86 22 4.933v11.21c0 1.112-.906 2.01-2.015 2.08c-.97.06-2.108.179-2.985.41c-1.082.286-1.99 1.068-3.373 1.436c-.626.167-1.324.257-1.627.323V5.174c.32-.079 1.382-.203 1.674-.371c.184-.107.377-.216.576-.323m5.478 8.338a.75.75 0 0 1-.546.91l-4 1a.75.75 0 0 1-.364-1.456l4-1a.75.75 0 0 1 .91.546" clip-rule="evenodd"/><path fill="currentColor" d="M18.25 3.151c-.62.073-1.23.18-1.75.336a8.2 8.2 0 0 0-.75.27v3.182l.75-.356l.008-.005a1.13 1.13 0 0 1 .492-.13c.047 0 .094.004.138.01c.175.029.315.1.354.12l.009.005l.749.356V3.647z"/><path fill="currentColor" d="M12 5.214c-.334-.064-1.057-.161-1.718-.339C8.938 4.515 8.05 3.765 7 3.487c-.887-.234-2.041-.352-3.018-.412C2.886 3.007 2 3.9 2 4.998v11.146c0 1.11.906 2.01 2.015 2.079c.97.06 2.108.179 2.985.41c.486.129 1.216.431 1.873.726c1.005.451 2.052.797 3.127 1.034z" opacity=".5"/><path fill="currentColor" d="M4.273 12.818a.75.75 0 0 1 .91-.545l4 1a.75.75 0 1 1-.365 1.455l-4-1a.75.75 0 0 1-.545-.91m.909-4.545a.75.75 0 1 0-.364 1.455l4 1a.75.75 0 0 0 .364-1.455z"/></svg></a><a class="nav-item" title="探索" href="/explore/" style="color:#FA6400"><svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"><path fill="currentColor" d="M20 12a8 8 0 1 1-16 0a8 8 0 0 1 16 0" opacity=".5"/><path fill="currentColor" d="M17.712 5.453c1.047-.193 2.006-.259 2.797-.152c.77.103 1.536.393 1.956 1.064c.446.714.312 1.542-.012 2.258c-.33.728-.918 1.499-1.672 2.268c-1.516 1.547-3.836 3.226-6.597 4.697c-2.763 1.472-5.495 2.484-7.694 2.92c-1.095.217-2.098.299-2.923.201c-.8-.095-1.6-.383-2.032-1.075c-.47-.752-.296-1.63.07-2.379c.375-.768 1.032-1.586 1.872-2.403L4 12.416c0 .219.083.71.168 1.146c.045.23.09.444.123.596c-.652.666-1.098 1.263-1.339 1.756c-.277.567-.208.825-.145.925c.072.116.305.305.937.38c.609.073 1.44.018 2.455-.183c2.02-.4 4.613-1.351 7.28-2.772c2.667-1.42 4.85-3.015 6.23-4.423c.694-.707 1.15-1.334 1.377-1.836c.233-.515.167-.75.107-.844c-.07-.112-.289-.294-.883-.374c-.542-.072-1.272-.041-2.163.112L16.87 5.656c.338-.101.658-.17.842-.203"/></svg></a><a class="nav-item" title="社交" href="/friends/" style="color:#F44336"><svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"><path fill="currentColor" d="m13.629 20.472l-.542.916c-.483.816-1.69.816-2.174 0l-.542-.916c-.42-.71-.63-1.066-.968-1.262c-.338-.197-.763-.204-1.613-.219c-1.256-.021-2.043-.098-2.703-.372a5 5 0 0 1-2.706-2.706C2 14.995 2 13.83 2 11.5v-1c0-3.273 0-4.91.737-6.112a5 5 0 0 1 1.65-1.651C5.59 2 7.228 2 10.5 2h3c3.273 0 4.91 0 6.113.737a5 5 0 0 1 1.65 1.65C22 5.59 22 7.228 22 10.5v1c0 2.33 0 3.495-.38 4.413a5 5 0 0 1-2.707 2.706c-.66.274-1.447.35-2.703.372c-.85.015-1.275.022-1.613.219c-.338.196-.548.551-.968 1.262" opacity=".5"/><path fill="currentColor" d="M10.99 14.308c-1.327-.978-3.49-2.84-3.49-4.593c0-2.677 2.475-3.677 4.5-1.609c2.025-2.068 4.5-1.068 4.5 1.609c0 1.752-2.163 3.615-3.49 4.593c-.454.335-.681.502-1.01.502c-.329 0-.556-.167-1.01-.502"/></svg></a><a class="nav-item" title="利润计算器" href="/calculator/" style="color:#34eb5e"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="2" width="16" height="20" rx="3"/><path d="M8 7h8M8 12h2m4 0h2M8 16h2m4 0h2M8 20h8"/></svg></a><a class="nav-item" title="undefined" target="_blank" rel="noopener" href="https://github.com/mikeytki/mikeytki.github.io"><img src="https://cdn.jsdmirror.com/gh/mikeytki/CDN@main/img/github.svg"/></a><a class="nav-item" title="摄影" href="/Gallery/"><img src="https://cdn.jsdmirror.com/gh/cdn-x/placeholder@1.0.12/social/3616429.svg"/></a><a class="nav-item" title="关于" href="/about/#comments"><img src="https://cdn.jsdmirror.com/gh/cdn-x/placeholder@1.0.12/social/942ebbf1a4b91.svg"/></a></nav>
 </div>
 <div class="widgets">
 <widget class="widget-wrapper markdown"><div class="widget-body fs14"><p>欢迎来到小破站哟~<br><span id="jinrishici-sentence">正在加载今日诗词….</span></p>
@@ -74,7 +74,7 @@
 
 
 
-<widget class="widget-wrapper post-list"><div class="widget-header dis-select"><span class="name">最近更新</span></div><div class="widget-body fs14"><a class="item title" href="/posts/b1ad0e26/"><span class="title">Linux shell</span></a><a class="item title" href="/posts/e115566c/"><span class="title">网络工程基础</span></a><a class="item title" href="/posts/2ecfdbae/"><span class="title">随记</span></a><a class="item title" href="/posts/e0f9c34e/"><span class="title">企业网络规划设计与构建</span></a><a class="item title" href="/posts/a02eb088/"><span class="title">hexo-stellar全局音乐</span></a><a class="item title" href="/posts/4a17b156/"><span class="title">Interview</span></a><a class="item title" href="/posts/a134e589/"><span class="title">三次握手</span></a><a class="item title" href="/posts/ef627937/"><span class="title">14天</span></a><a class="item title" href="/posts/ad452784/"><span class="title">eNSP路由器启动时一直显示#号</span></a><a class="item title" href="/posts/e8d2c75a/"><span class="title">Mac彻底清除pycharm</span></a></div></widget>
+<widget class="widget-wrapper post-list"><div class="widget-header dis-select"><span class="name">最近更新</span></div><div class="widget-body fs14"><a class="item title" href="/posts/61142562/"><span class="title">渗透基础篇</span></a><a class="item title" href="/posts/b1ad0e26/"><span class="title">Linux Shell 常用命令速查</span></a><a class="item title" href="/posts/a0ff80f/"><span class="title">企业级SD-WAN网络架构设计与部署</span></a><a class="item title" href="/posts/a688c2be/"><span class="title">MPLS VPN企业组网实战</span></a><a class="item title" href="/posts/a02eb088/"><span class="title">hexo-stellar全局音乐</span></a><a class="item title" href="/posts/53b9c00d/"><span class="title">GitHub热门项目-Nuclei漏洞扫描引擎深度解析</span></a><a class="item title" href="/posts/23143de8/"><span class="title">GitHub热门项目-Hashcat密码破解原理与实战</span></a><a class="item title" href="/posts/feca31b0/"><span class="title">GitHub热门项目-Frp内网穿透原理与高级用法</span></a><a class="item title" href="/posts/4f9d7947/"><span class="title">GitHub热门项目-Cobalt Strike红队攻防深度解析</span></a><a class="item title" href="/posts/c5b8a5c1/"><span class="title">GitHub热门项目-BloodHound域渗透分析工具深度解析</span></a></div></widget>
 </div>
 
 </div></aside><div class="l_main" id="main">
@@ -87,169 +87,105 @@
   <div class="content">
     <div class="top bread-nav footnote"><div class="left"><div class="flex-row" id="breadcrumb"><a class="cap breadcrumb" href="/">主页</a>
 <span class="sep"></span><a class="cap breadcrumb" href="/">文章</a><span class="sep"></span><a class="cap breadcrumb-link" href="/categories/%E6%9C%8D%E5%8A%A1%E5%99%A8/">服务器</a></div><div id="tag"> <span>&nbsp标签：</span><a class="cap breadcrumb-link" href="/tags/Linux/">Linux</a>&nbsp; <a class="cap breadcrumb-link" href="/tags/shell/">shell</a>&nbsp; <a class="cap breadcrumb-link" href="/tags/%E7%AC%94%E8%AE%B0/">笔记</a>&nbsp</div>
-<div class="flex-row" id="post-meta"><span class="text created">发布于：<time datetime="2024-10-20T07:19:14.000Z">2024-10-20</time></span><span class="sep updated"></span><span class="text updated">更新于：<time datetime="2025-05-26T05:53:05.126Z">2025-05-26</time></span></div></div></div>
+<div class="flex-row" id="post-meta"><span class="text created">发布于：<time datetime="2024-10-20T07:19:14.000Z">2024-10-20</time></span><span class="sep updated"></span><span class="text updated">更新于：<time datetime="2025-12-27T17:08:14.253Z">2025-12-28</time></span></div></div></div>
     
     <div class="bottom only-title">
       
       <div class="text-area">
-        <h1 class="text title"><span>Linux shell</span></h1>
+        <h1 class="text title"><span>Linux Shell 常用命令速查</span></h1>
         
       </div>
     </div>
     
   </div>
-  </div><article class="md-text content"><span id="more"></span>
-<p><a target="_blank" rel="noopener" href="https://blog.csdn.net/weixin_38883338/article/details/82079524?ops_request_misc=%257B%2522request%255Fid%2522%253A%2522f6b9a22b309034be0363b02dffbeb9b4%2522%252C%2522scm%2522%253A%252220140713.130102334..%2522%257D&request_id=f6b9a22b309034be0363b02dffbeb9b4&biz_id=0&utm_medium=distribute.pc_search_result.none-task-blog-2~all~sobaiduend~default-1-82079524-null-null.142%5Ev102%5Epc_search_result_base4&utm_term=ubuntu22.04%E8%A7%A3%E5%8E%8Bzip&spm=1018.2226.3001.4187">https://blog.csdn.net/weixin_38883338/article/details/82079524?ops_request_misc=%257B%2522request%255Fid%2522%253A%2522f6b9a22b309034be0363b02dffbeb9b4%2522%252C%2522scm%2522%253A%252220140713.130102334..%2522%257D&amp;request_id=f6b9a22b309034be0363b02dffbeb9b4&amp;biz_id=0&amp;utm_medium=distribute.pc_search_result.none-task-blog-2~all~sobaiduend~default-1-82079524-null-null.142^v102^pc_search_result_base4&amp;utm_term=ubuntu22.04%E8%A7%A3%E5%8E%8Bzip&amp;spm=1018.2226.3001.4187</a></p>
-<h2 id="常用命令"><a href="#常用命令" class="headerlink" title="常用命令"></a>常用命令</h2><h3 id="解压"><a href="#解压" class="headerlink" title="解压"></a>解压</h3><figure class="highlight shell"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">tar -xzvf XXX.tar.gz -C /path/to/directory/                # 将文件解压到/path/to/directory/目录</span><br><span class="line">unzip XXX.zip                                              # 解压zip文件</span><br></pre></td></tr></table></figure>
+  </div><article class="md-text content"><p>Linux Shell 是系统管理员和开发者的必备技能。本文整理了日常工作中最常用的 Shell 命令，涵盖文件操作、权限管理、进程管理等方面，方便快速查阅。</p>
+<span id="more"></span>
 
-<h3 id="移动"><a href="#移动" class="headerlink" title="移动"></a>移动</h3><ul>
-<li><p>复制 目录cl 到 目录home（～）下</p>
-<ul>
-<li><code>cp -r cl home  （-r选项用于递归复制，复制整个目录树）</code></li>
-</ul>
-</li>
-<li><p>将 文件 a.txt 移动到 目录home下</p>
-<ul>
-<li><code>mv a.txt home</code></li>
-</ul>
-</li>
-<li><p>将 目录cl 移动到 目录home下</p>
-<ul>
-<li><code>mv cl home</code></li>
-</ul>
-</li>
-</ul>
-<h5 id="重命名"><a href="#重命名" class="headerlink" title="重命名"></a>重命名</h5><ul>
-<li><p>将 a.txt 重命名为 b.txt</p>
-<ul>
-<li><code>mv a.txt b.txt</code></li>
-</ul>
-</li>
-<li><p>将 目录cl 重命名为 目录cl2</p>
-<ul>
-<li><code>mv cl cl2</code></li>
-</ul>
-</li>
-</ul>
-<h5 id="查看文件和目录"><a href="#查看文件和目录" class="headerlink" title="查看文件和目录"></a>查看文件和目录</h5><ul>
-<li><p>列出当前目录下的所有文件和目录</p>
-<ul>
-<li><code>ls -l</code>  # 以详细格式列出</li>
-<li><code>ls -a</code>  # 列出所有文件，包括隐藏文件</li>
-</ul>
-</li>
-<li><p>查看文件内容</p>
-<ul>
-<li><code>cat filename</code>  # 显示文件内容</li>
-<li><code>less filename</code>  # 分页查看文件内容</li>
-<li><code>head filename</code>  # 查看文件的前10行</li>
-<li><code>tail filename</code>  # 查看文件的后10行</li>
-</ul>
-</li>
-</ul>
-<h5 id="文件和目录操作"><a href="#文件和目录操作" class="headerlink" title="文件和目录操作"></a>文件和目录操作</h5><ul>
-<li><p>创建目录</p>
-<ul>
-<li><code>mkdir new_directory</code>  # 创建新目录</li>
-</ul>
-</li>
-<li><p>删除文件和目录</p>
-<ul>
-<li><code>rm filename</code>  # 删除文件</li>
-<li><code>rm -r directory</code>  # 递归删除目录及其内容</li>
-</ul>
-</li>
-<li><p>复制文件和目录</p>
-<ul>
-<li><code>cp filename destination</code>  # 复制文件</li>
-<li><code>cp -r directory destination</code>  # 递归复制目录</li>
-</ul>
-</li>
-</ul>
-<h5 id="权限管理"><a href="#权限管理" class="headerlink" title="权限管理"></a>权限管理</h5><ul>
-<li><p>修改文件权限</p>
-<ul>
-<li><code>chmod 755 filename</code>  # 修改文件权限</li>
-<li><code>chmod -R 755 directory</code>  # 递归修改目录权限</li>
-</ul>
-</li>
-<li><p>修改文件所有者</p>
-<ul>
-<li><code>chown user:group filename</code>  # 修改文件的所有者和组</li>
-</ul>
-</li>
-</ul>
-<h5 id="系统管理"><a href="#系统管理" class="headerlink" title="系统管理"></a>系统管理</h5><ul>
-<li><p>查看当前用户&#96;</p>
-<ul>
-<li><code>whoami</code>  # 显示当前用户</li>
-</ul>
-</li>
-<li><p>查看系统信息</p>
-<ul>
-<li><code>uname -a</code>  # 显示系统信息</li>
-<li><code>top</code>  # 实时查看系统进程</li>
-</ul>
-</li>
-<li><p>查看磁盘使用情况</p>
-<ul>
-<li><code>df -h</code>  # 显示磁盘使用情况</li>
-<li><code>du -sh directory</code>  # 显示目录的大小</li>
-</ul>
-</li>
-<li><p>下载文件</p>
-<ul>
-<li><code>wget url</code>  # 从指定URL下载文件</li>
-</ul>
-</li>
-</ul>
-<h5 id="其他"><a href="#其他" class="headerlink" title="其他"></a>其他</h5><ul>
-<li><p>查找文件</p>
-<ul>
-<li><code>find /path -name filename</code>  # 在指定路径查找文件</li>
-<li><code>locate filename</code>  # 快速查找文件（需要更新数据库）</li>
-</ul>
-</li>
-<li><p>搜索文本</p>
-<ul>
-<li><code>grep &#39;text&#39; filename</code>  # 在文件中搜索指定文本</li>
-</ul>
-</li>
-<li><p>处理文本文件</p>
-<ul>
-<li><code>cut -d&#39;:&#39; -f1 filename</code>  # 按分隔符切割文件并提取特定字段</li>
-<li><code>sort filename</code>  # 对文件内容进行排序</li>
-<li><code>uniq filename</code>  # 去除文件中的重复行</li>
-<li><code>wc -l filename</code>  # 统计文件的行数</li>
-</ul>
-</li>
-</ul>
-<h5 id="进程管理"><a href="#进程管理" class="headerlink" title="进程管理"></a>进程管理</h5><ul>
-<li><p>查看当前进程</p>
-<ul>
-<li><code>ps aux</code>  # 显示所有进程</li>
-<li><code>top</code>  # 实时查看系统进程</li>
-<li><code>htop</code>  # 更友好的进程管理工具（需要安装）</li>
-</ul>
-</li>
-<li><p>杀死进程</p>
-<ul>
-<li><code>kill PID</code>  # 根据进程ID杀死进程</li>
-<li><code>killall process_name</code>  # 根据进程名称杀死所有相关进程</li>
-<li><code>kill -9 name</code></li>
-</ul>
-</li>
-</ul>
-<h3 id="vmware-安装失败解决"><a href="#VMware-安装失败解决" class="headerlink" title="VMware 安装失败解决"></a>VMware 安装失败解决</h3><h4 id="解决-windows-update"><a href="#解决-Windows-update" class="headerlink" title="解决 Windows update"></a>解决 Windows update</h4><ul>
-<li><a target="_blank" rel="noopener" href="https://blog.csdn.net/SoulOfmate/article/details/137375031">https://blog.csdn.net/SoulOfmate/article/details/137375031</a></li>
-<li>Windows update无法启动，拒绝访问<br>解决办法<br>修改注册表中<code>HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Services\wuauserv</code>的权限<br><a target="_blank" rel="noopener" href="https://i-blog.csdnimg.cn/blog_migrate/5cb1214aa1acf0dfc5d872595f040aa3.png#pic_center">https://i-blog.csdnimg.cn/blog_migrate/5cb1214aa1acf0dfc5d872595f040aa3.png#pic_center</a><br>高级-&gt;修改所有者为Administrator-&gt;修改Administrator的权限（完全控制）</li>
-</ul>
-<p><a target="_blank" rel="noopener" href="https://www.sordum.org/9470/windows-update-blocker-v1-8/">https://www.sordum.org/9470/windows-update-blocker-v1-8/</a></p>
+<h2><span id="文件解压缩">文件解压缩</span></h2><h3><span id="tar-命令">tar 命令</span></h3><figure class="highlight shell"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line"><span class="meta prompt_"># </span><span class="language-bash">解压 .tar.gz 文件到指定目录</span></span><br><span class="line">tar -xzvf XXX.tar.gz -C /path/to/directory/</span><br><span class="line"><span class="meta prompt_"></span></span><br><span class="line"><span class="meta prompt_"># </span><span class="language-bash">参数说明：</span></span><br><span class="line"><span class="meta prompt_"># </span><span class="language-bash">-x 解压  -z 处理gzip  -v 显示过程  -f 指定文件</span></span><br></pre></td></tr></table></figure>
+
+<h3><span id="zipx2funzip-命令">zip&#x2F;unzip 命令</span></h3><figure class="highlight shell"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br></pre></td><td class="code"><pre><span class="line"><span class="meta prompt_"># </span><span class="language-bash">解压 zip 文件</span></span><br><span class="line">unzip XXX.zip</span><br><span class="line"><span class="meta prompt_"></span></span><br><span class="line"><span class="meta prompt_"># </span><span class="language-bash">解压到指定目录</span></span><br><span class="line">unzip XXX.zip -d /path/to/directory/</span><br><span class="line"><span class="meta prompt_"></span></span><br><span class="line"><span class="meta prompt_"># </span><span class="language-bash">压缩文件</span></span><br><span class="line">zip -r archive.zip folder/</span><br></pre></td></tr></table></figure>
+
+<hr>
+<h2><span id="文件与目录操作">文件与目录操作</span></h2><h3><span id="复制与移动">复制与移动</span></h3><table>
+<thead>
+<tr>
+<th>操作</th>
+<th>命令</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>复制目录</td>
+<td><code>cp -r source/ dest/</code></td>
+<td><code>-r</code> 递归复制整个目录</td>
+</tr>
+<tr>
+<td>复制文件</td>
+<td><code>cp file.txt dest/</code></td>
+<td>复制单个文件</td>
+</tr>
+<tr>
+<td>移动文件</td>
+<td><code>mv file.txt dest/</code></td>
+<td>移动文件到目标目录</td>
+</tr>
+<tr>
+<td>移动目录</td>
+<td><code>mv dir/ dest/</code></td>
+<td>移动整个目录</td>
+</tr>
+<tr>
+<td>重命名</td>
+<td><code>mv old.txt new.txt</code></td>
+<td>文件或目录重命名</td>
+</tr>
+</tbody></table>
+<h3><span id="查看文件">查看文件</span></h3><figure class="highlight shell"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br></pre></td><td class="code"><pre><span class="line"><span class="meta prompt_"># </span><span class="language-bash">列出文件详情</span></span><br><span class="line">ls -l      # 详细格式</span><br><span class="line">ls -la     # 包含隐藏文件</span><br><span class="line">ls -lh     # 人性化显示文件大小</span><br><span class="line"><span class="meta prompt_"></span></span><br><span class="line"><span class="meta prompt_"># </span><span class="language-bash">查看文件内容</span></span><br><span class="line">cat file.txt       # 显示全部内容</span><br><span class="line">less file.txt      # 分页查看（推荐）</span><br><span class="line">head -n 20 file    # 查看前20行</span><br><span class="line">tail -n 20 file    # 查看后20行</span><br><span class="line">tail -f log.txt    # 实时追踪日志</span><br></pre></td></tr></table></figure>
+
+<h3><span id="创建与删除">创建与删除</span></h3><figure class="highlight shell"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br></pre></td><td class="code"><pre><span class="line"><span class="meta prompt_"># </span><span class="language-bash">创建</span></span><br><span class="line">mkdir new_dir           # 创建目录</span><br><span class="line">mkdir -p a/b/c          # 递归创建多级目录</span><br><span class="line">touch file.txt          # 创建空文件</span><br><span class="line"><span class="meta prompt_"></span></span><br><span class="line"><span class="meta prompt_"># </span><span class="language-bash">删除（谨慎使用！）</span></span><br><span class="line">rm file.txt             # 删除文件</span><br><span class="line">rm -r directory/        # 递归删除目录</span><br><span class="line">rm -rf directory/       # 强制删除（危险⚠️）</span><br></pre></td></tr></table></figure>
+
+<blockquote>
+<p><strong>警告</strong>：rm -rf 命令非常危险，删除后无法恢复，请务必确认路径正确！</p>
+</blockquote>
+<hr>
+<h2><span id="权限管理">权限管理</span></h2><h3><span id="chmod-修改权限">chmod - 修改权限</span></h3><figure class="highlight shell"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br></pre></td><td class="code"><pre><span class="line"><span class="meta prompt_"># </span><span class="language-bash">数字方式（推荐）</span></span><br><span class="line">chmod 755 file.sh       # rwxr-xr-x</span><br><span class="line">chmod 644 file.txt      # rw-r--r--</span><br><span class="line">chmod -R 755 directory/ # 递归修改目录权限</span><br><span class="line"><span class="meta prompt_"></span></span><br><span class="line"><span class="meta prompt_"># </span><span class="language-bash">权限数字对照：</span></span><br><span class="line"><span class="meta prompt_"># </span><span class="language-bash">r(读)=4  w(写)=2  x(执行)=1</span></span><br><span class="line"><span class="meta prompt_"># </span><span class="language-bash">755 = rwx(7) + r-x(5) + r-x(5)</span></span><br></pre></td></tr></table></figure>
+
+<h3><span id="chown-修改所有者">chown - 修改所有者</span></h3><figure class="highlight shell"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">chown user file.txt           # 修改文件所有者</span><br><span class="line">chown user:group file.txt     # 同时修改所有者和组</span><br><span class="line">chown -R user:group dir/      # 递归修改</span><br></pre></td></tr></table></figure>
+
+<hr>
+<h2><span id="系统信息">系统信息</span></h2><figure class="highlight shell"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br></pre></td><td class="code"><pre><span class="line"><span class="meta prompt_"># </span><span class="language-bash">用户与系统</span></span><br><span class="line">whoami              # 当前用户</span><br><span class="line">uname -a            # 系统信息</span><br><span class="line">hostname            # 主机名</span><br><span class="line"><span class="meta prompt_"></span></span><br><span class="line"><span class="meta prompt_"># </span><span class="language-bash">资源监控</span></span><br><span class="line">top                 # 实时进程监控</span><br><span class="line">htop                # 更友好的进程管理（需安装）</span><br><span class="line">free -h             # 内存使用情况</span><br><span class="line">df -h               # 磁盘使用情况</span><br><span class="line">du -sh directory/   # 目录大小</span><br></pre></td></tr></table></figure>
+
+<hr>
+<h2><span id="进程管理">进程管理</span></h2><figure class="highlight shell"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br></pre></td><td class="code"><pre><span class="line"><span class="meta prompt_"># </span><span class="language-bash">查看进程</span></span><br><span class="line">ps aux              # 显示所有进程</span><br><span class="line">ps aux | grep nginx # 查找特定进程</span><br><span class="line">pgrep -f nginx      # 按名称查找进程ID</span><br><span class="line"><span class="meta prompt_"></span></span><br><span class="line"><span class="meta prompt_"># </span><span class="language-bash">结束进程</span></span><br><span class="line">kill PID            # 正常结束进程</span><br><span class="line">kill -9 PID         # 强制结束进程</span><br><span class="line">killall nginx       # 结束所有同名进程</span><br><span class="line">pkill -f nginx      # 按名称结束进程</span><br></pre></td></tr></table></figure>
+
+<hr>
+<h2><span id="文件查找与搜索">文件查找与搜索</span></h2><figure class="highlight shell"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br></pre></td><td class="code"><pre><span class="line"><span class="meta prompt_"># </span><span class="language-bash">查找文件</span></span><br><span class="line">find /path -name &quot;*.log&quot;           # 按名称查找</span><br><span class="line">find /path -type f -mtime -7       # 查找7天内修改的文件</span><br><span class="line">find /path -size +100M             # 查找大于100M的文件</span><br><span class="line"><span class="meta prompt_"></span></span><br><span class="line"><span class="meta prompt_"># </span><span class="language-bash">搜索文件内容</span></span><br><span class="line">grep &quot;keyword&quot; file.txt            # 在文件中搜索</span><br><span class="line">grep -r &quot;keyword&quot; directory/       # 递归搜索目录</span><br><span class="line">grep -i &quot;keyword&quot; file.txt         # 忽略大小写</span><br><span class="line">grep -n &quot;keyword&quot; file.txt         # 显示行号</span><br></pre></td></tr></table></figure>
+
+<hr>
+<h2><span id="网络相关">网络相关</span></h2><figure class="highlight shell"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br></pre></td><td class="code"><pre><span class="line"><span class="meta prompt_"># </span><span class="language-bash">下载文件</span></span><br><span class="line">wget URL                    # 下载文件</span><br><span class="line">wget -O filename URL        # 指定保存文件名</span><br><span class="line">curl -O URL                 # 使用curl下载</span><br><span class="line"><span class="meta prompt_"></span></span><br><span class="line"><span class="meta prompt_"># </span><span class="language-bash">网络诊断</span></span><br><span class="line">ping hostname               # 测试连通性</span><br><span class="line">netstat -tlnp              # 查看监听端口</span><br><span class="line">ss -tlnp                   # 更现代的端口查看命令</span><br><span class="line">lsof -i :8080              # 查看占用8080端口的进程</span><br></pre></td></tr></table></figure>
+
+<hr>
+<h2><span id="文本处理">文本处理</span></h2><figure class="highlight shell"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><span class="line"><span class="meta prompt_"># </span><span class="language-bash">常用文本处理命令</span></span><br><span class="line">cut -d&#x27;:&#x27; -f1 /etc/passwd   # 按分隔符提取字段</span><br><span class="line">sort file.txt               # 排序</span><br><span class="line">uniq file.txt               # 去重（需先排序）</span><br><span class="line">wc -l file.txt              # 统计行数</span><br><span class="line">wc -w file.txt              # 统计单词数</span><br></pre></td></tr></table></figure>
+
+<hr>
+<h2><span id="附录vmware-安装问题解决">附录：VMware 安装问题解决</span></h2><details class="tag-plugin colorful folding" color="yellow" child="codeblock"><summary><span>VMware 安装失败解决方案</span></summary><div class="body"><h3><span id="windows-update-服务无法启动">Windows Update 服务无法启动</span></h3><p><strong>问题</strong>：Windows Update 无法启动，提示”拒绝访问”</p><p><strong>解决步骤</strong>：</p><ol><li>打开注册表编辑器（<code>Win + R</code> 输入 <code>regedit</code>）</li><li>定位到：<code>HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Services\wuauserv</code></li><li>右键 → 权限 → 高级</li><li>修改所有者为 <code>Administrator</code></li><li>给 <code>Administrator</code> 添加完全控制权限</li></ol><p><strong>参考工具</strong>：<a target="_blank" rel="noopener" href="https://www.sordum.org/9470/windows-update-blocker-v1-8/">Windows Update Blocker</a></p></div></details>
+
+<hr>
+<h2><span id="总结">总结</span></h2><p>掌握这些基础命令后，你就能应对大部分 Linux 日常操作了。建议：</p>
+<ol>
+<li><strong>多练习</strong>：命令需要反复使用才能记住</li>
+<li><strong>善用 man</strong>：<code>man command</code> 查看命令手册</li>
+<li><strong>善用 Tab</strong>：自动补全路径和命令</li>
+<li><strong>善用历史</strong>：<code>history</code> 查看历史命令，<code>Ctrl+R</code> 搜索历史</li>
+</ol>
+<blockquote>
+<p><strong>提示</strong>：可以将常用命令设置为别名（alias），提高效率！</p>
+</blockquote>
 
 <div class="article-footer fs14">
     <section id="license">
       <div class="header"><span>许可协议</span></div>
-      <div class="body"><p>本文采用 <a target="_blank" rel="noopener" href="https://creativecommons.org/licenses/by-nc-sa/4.0/">署名-非商业性使用-相同方式共享 4.0 国际</a> 许可协议，转载请注明出处。<center>主域名：<br><a target="_blank" rel="noopener" href="https://mikeytk.cn"><b><font color="#a591e0">mikeytk.cn</font></b></a><br>📬：<b><font color="#a591e0"><a href="mailto:&#x37;&#48;&#52;&#53;&#x39;&#x36;&#x31;&#x34;&#x31;&#64;&#113;&#113;&#x2e;&#99;&#111;&#109;">&#x37;&#48;&#52;&#53;&#x39;&#x36;&#x31;&#x34;&#x31;&#64;&#113;&#113;&#x2e;&#99;&#111;&#109;</a></font></b></a></center></p>
+      <div class="body"><p>本文采用 <a target="_blank" rel="noopener" href="https://creativecommons.org/licenses/by-nc-sa/4.0/">署名-非商业性使用-相同方式共享 4.0 国际</a> 许可协议，转载请注明出处。<center>主域名：<br><a target="_blank" rel="noopener" href="https://mikeytk.cn"><b><font color="#a591e0">mikeytk.cn</font></b></a><br>📬：<b><font color="#a591e0"><a href="mailto:&#x37;&#48;&#x34;&#x35;&#57;&#x36;&#x31;&#52;&#x31;&#64;&#x71;&#113;&#x2e;&#99;&#111;&#109;">&#x37;&#48;&#x34;&#x35;&#57;&#x36;&#x31;&#52;&#x31;&#64;&#x71;&#113;&#x2e;&#99;&#111;&#109;</a></font></b></a></center></p>
 </div>
     </section>
     
@@ -257,8 +193,7 @@
       <div class="header"><span>分享文章</span></div>
       <div class="body">
         <div class="link"><input class="copy-area" readonly="true" id="copy-link" value="http://mikeytki.github.io/posts/b1ad0e26/" /></div>
-        <div class="social-wrap dis-select"><a class="social share-item wechat" onclick="util.toggle(&quot;qrcode-wechat&quot)"><img  src="https://gcore.jsdelivr.net/gh/cdn-x/placeholder@1.0.12/social/b32ef3da1162a.svg" /></a><a class="social share-item weibo" target="_blank" rel="external nofollow noopener noreferrer" href="https://service.weibo.com/share/share.php?url=http://mikeytki.github.io/posts/b1ad0e26/&title=Linux shell - MiKey&summary=
-https://blog.csdn.net/weixin_38883338/article/details/82079524?ops_request_misc=%257B%2522request%255Fid%2522%253A%2..."><img  src="https://gcore.jsdelivr.net/gh/cdn-x/placeholder@1.0.12/social/80c07e4dbb303.svg" /></a><a class="social share-item email" href="mailto:?subject=Linux shell - MiKey&amp;body=http://mikeytki.github.io/posts/b1ad0e26/"><img  src="https://gcore.jsdelivr.net/gh/cdn-x/placeholder@1.0.12/social/a1b00e20f425d.svg" /></a><a class="social share-item link" onclick="util.copy(&quot;copy-link&quot;, &quot;复制成功&quot;)"><img  src="https://gcore.jsdelivr.net/gh/cdn-x/placeholder@1.0.12/social/8411ed322ced6.svg" /></a></div>
+        <div class="social-wrap dis-select"><a class="social share-item wechat" onclick="util.toggle(&quot;qrcode-wechat&quot)"><img  src="https://gcore.jsdelivr.net/gh/cdn-x/placeholder@1.0.12/social/b32ef3da1162a.svg" /></a><a class="social share-item weibo" target="_blank" rel="external nofollow noopener noreferrer" href="https://service.weibo.com/share/share.php?url=http://mikeytki.github.io/posts/b1ad0e26/&title=Linux Shell 常用命令速查 - MiKey&summary=Linux Shell 是系统管理员和开发者的必备技能。本文整理了日常工作中最常用的 Shell 命令，涵盖文件操作、权限管理、进程管理等方面，方便快速查阅。"><img  src="https://gcore.jsdelivr.net/gh/cdn-x/placeholder@1.0.12/social/80c07e4dbb303.svg" /></a><a class="social share-item email" href="mailto:?subject=Linux Shell 常用命令速查 - MiKey&amp;body=http://mikeytki.github.io/posts/b1ad0e26/"><img  src="https://gcore.jsdelivr.net/gh/cdn-x/placeholder@1.0.12/social/a1b00e20f425d.svg" /></a><a class="social share-item link" onclick="util.copy(&quot;copy-link&quot;, &quot;复制成功&quot;)"><img  src="https://gcore.jsdelivr.net/gh/cdn-x/placeholder@1.0.12/social/8411ed322ced6.svg" /></a></div>
         
         <div class="qrcode" id="qrcode-wechat" style="opacity:0;height:0">
           <img src="https://api.qrserver.com/v1/create-qr-code/?size=256x256&data=http://mikeytki.github.io/posts/b1ad0e26/"/>
@@ -268,14 +203,14 @@ https://blog.csdn.net/weixin_38883338/article/details/82079524?ops_request_misc=
     </section>
     </div>
 </article>
-<div class="related-wrap" id="read-next"><section class="body"><div class="item" id="prev"></div><div class="item" id="next"><div class="note">较早文章</div><a href="/posts/e115566c/">网络工程基础</a></div></section></div>
+<div class="related-wrap" id="read-next"><section class="body"><div class="item" id="prev"><div class="note">较新文章</div><a href="/posts/ai-threat-detection/">AI驱动的威胁检测与响应实战</a></div><div class="item" id="next"><div class="note">较早文章</div><a href="/posts/4a17b156/">Interview</a></div></section></div>
 
 <div class="related-wrap" id="related-posts">
     <section class='header'>
       <div class='title cap theme'>您可能感兴趣的文章</div>
     </section>
     <section class='body'>
-    <div class="related-posts"><a class="item" href="/posts/e115566c/" title="网络工程基础"><span class="title">网络工程基础</span><span class="excerpt">网络工程师负责设计、部署和维护计算机网络系统，包括交换机、路由器配置，TCP&#x2F;IP、DNS等协议的掌握，以及网络安全。他们需具备良好沟通和问题解决能力，理解网络拓扑、负载均衡、高可用性及云计算等领域知识。</span></a></div></section></div>
+    <div class="related-posts"><a class="item" href="/posts/61142562/" title="渗透基础篇"><span class="title">渗透基础篇</span><span class="excerpt">Layer Cake小明在学习密码学时，对一段 flag 进行了多层加密。他先用古罗马人最爱的方式处理了一下，然后又转换了两次格式。你能还原出原始的 flag 吗？</span></a><a class="item" href="/posts/e115566c/" title="网络工程基础"><span class="title">网络工程基础</span><span class="excerpt">网络工程师负责设计、部署和维护计算机网络系统，包括交换机、路由器配置，TCP&#x2F;IP、DNS等协议的掌握，以及网络安全。他们需具备良好沟通和问题解决能力，理解网络拓扑、负载均衡、高可用性及云计算等领域知识。</span></a></div></section></div>
 
 
 
@@ -602,7 +537,7 @@ https://blog.csdn.net/weixin_38883338/article/details/82079524?ops_request_misc=
 
 
 
-<widget class="widget-wrapper toc" id="data-toc" collapse="false"><div class="widget-header dis-select"><span class="name">本文目录</span><a class="cap-action" onclick="sidebar.toggleTOC()" ><svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6h11m-11 6h11m-11 6h11M4 6h1v4m-1 0h2m0 8H4c0-1 2-2 2-3s-1-1.5-2-1"/></svg></a></div><div class="widget-body"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%B8%B8%E7%94%A8%E5%91%BD%E4%BB%A4"><span class="toc-text">常用命令</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E8%A7%A3%E5%8E%8B"><span class="toc-text">解压</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E7%A7%BB%E5%8A%A8"><span class="toc-text">移动</span></a><ol class="toc-child"><li class="toc-item toc-level-5"><a class="toc-link" href="#%E9%87%8D%E5%91%BD%E5%90%8D"><span class="toc-text">重命名</span></a></li><li class="toc-item toc-level-5"><a class="toc-link" href="#%E6%9F%A5%E7%9C%8B%E6%96%87%E4%BB%B6%E5%92%8C%E7%9B%AE%E5%BD%95"><span class="toc-text">查看文件和目录</span></a></li><li class="toc-item toc-level-5"><a class="toc-link" href="#%E6%96%87%E4%BB%B6%E5%92%8C%E7%9B%AE%E5%BD%95%E6%93%8D%E4%BD%9C"><span class="toc-text">文件和目录操作</span></a></li><li class="toc-item toc-level-5"><a class="toc-link" href="#%E6%9D%83%E9%99%90%E7%AE%A1%E7%90%86"><span class="toc-text">权限管理</span></a></li><li class="toc-item toc-level-5"><a class="toc-link" href="#%E7%B3%BB%E7%BB%9F%E7%AE%A1%E7%90%86"><span class="toc-text">系统管理</span></a></li><li class="toc-item toc-level-5"><a class="toc-link" href="#%E5%85%B6%E4%BB%96"><span class="toc-text">其他</span></a></li><li class="toc-item toc-level-5"><a class="toc-link" href="#%E8%BF%9B%E7%A8%8B%E7%AE%A1%E7%90%86"><span class="toc-text">进程管理</span></a></li></ol></li></ol></li><li class="toc-item toc-level-3"><a class="toc-link" href="#vmware-%E5%AE%89%E8%A3%85%E5%A4%B1%E8%B4%A5%E8%A7%A3%E5%86%B3"><span class="toc-text">VMware 安装失败解决</span></a><ol class="toc-child"><li class="toc-item toc-level-4"><a class="toc-link" href="#%E8%A7%A3%E5%86%B3-windows-update"><span class="toc-text">解决 Windows update</span></a></li></ol></li></ol></li></ol></div><div class="widget-footer">
+<widget class="widget-wrapper toc" id="data-toc" collapse="false"><div class="widget-header dis-select"><span class="name">本文目录</span><a class="cap-action" onclick="sidebar.toggleTOC()" ><svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6h11m-11 6h11m-11 6h11M4 6h1v4m-1 0h2m0 8H4c0-1 2-2 2-3s-1-1.5-2-1"/></svg></a></div><div class="widget-body"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link"><span class="toc-text">文件解压缩</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link"><span class="toc-text">tar 命令</span></a></li><li class="toc-item toc-level-3"><a class="toc-link"><span class="toc-text">zip&#x2F;unzip 命令</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link"><span class="toc-text">文件与目录操作</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link"><span class="toc-text">复制与移动</span></a></li><li class="toc-item toc-level-3"><a class="toc-link"><span class="toc-text">查看文件</span></a></li><li class="toc-item toc-level-3"><a class="toc-link"><span class="toc-text">创建与删除</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link"><span class="toc-text">权限管理</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link"><span class="toc-text">chmod - 修改权限</span></a></li><li class="toc-item toc-level-3"><a class="toc-link"><span class="toc-text">chown - 修改所有者</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link"><span class="toc-text">系统信息</span></a></li><li class="toc-item toc-level-2"><a class="toc-link"><span class="toc-text">进程管理</span></a></li><li class="toc-item toc-level-2"><a class="toc-link"><span class="toc-text">文件查找与搜索</span></a></li><li class="toc-item toc-level-2"><a class="toc-link"><span class="toc-text">网络相关</span></a></li><li class="toc-item toc-level-2"><a class="toc-link"><span class="toc-text">文本处理</span></a></li><li class="toc-item toc-level-2"><a class="toc-link"><span class="toc-text">附录：VMware 安装问题解决</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link"><span class="toc-text">Windows Update 服务无法启动</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link"><span class="toc-text">总结</span></a></li></ol></div><div class="widget-footer">
 
 <a class="top" onclick="util.scrollTop()"><svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 12c0-4.714 0-7.071 1.464-8.536C4.93 2 7.286 2 12 2c4.714 0 7.071 0 8.535 1.464C22 4.93 22 7.286 22 12c0 4.714 0 7.071-1.465 8.535C19.072 22 16.714 22 12 22s-7.071 0-8.536-1.465C2 19.072 2 16.714 2 12Z"/><path stroke-linecap="round" stroke-linejoin="round" d="m9 15.5l3-3l3 3m-6-4l3-3l3 3"/></g></svg><span>回到顶部</span></a></div></widget>
 </div></aside><div class='float-panel blur'>

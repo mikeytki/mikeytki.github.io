@@ -1,0 +1,1625 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>亚马逊精铺利润计算器 v2 · macOS Liquid Glass</title>
+<style>
+  :root{
+    color-scheme:light;
+    --font-sans:-apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text","PingFang SC","Helvetica Neue",sans-serif;
+    --font-mono:"SF Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+    --bg-base:#eef3fb;
+    --bg-gradient:
+      radial-gradient(1200px 680px at 8% -6%, rgba(86, 174, 255, .28), transparent 62%),
+      radial-gradient(960px 620px at 94% 4%, rgba(154, 134, 255, .22), transparent 58%),
+      radial-gradient(880px 620px at 52% 108%, rgba(45, 212, 191, .16), transparent 60%),
+      linear-gradient(180deg, #f4f7fc 0%, #e9f0fb 52%, #eff3fb 100%);
+    --window-bg:rgba(255,255,255,.46);
+    --window-border:rgba(255,255,255,.78);
+    --window-shadow:0 28px 80px rgba(15,23,42,.12), 0 6px 20px rgba(15,23,42,.06), inset 0 1px 0 rgba(255,255,255,.95);
+    --toolbar-bg:rgba(255,255,255,.68);
+    --glass:rgba(255,255,255,.70);
+    --glass-strong:rgba(255,255,255,.84);
+    --glass-subtle:rgba(241,245,252,.66);
+    --glass-edge:rgba(255,255,255,.94);
+    --border:rgba(15,23,42,.09);
+    --border-strong:rgba(15,23,42,.15);
+    --input-bg:rgba(255,255,255,.78);
+    --input-focus:rgba(255,255,255,.96);
+    --seg-bg:rgba(15,23,42,.06);
+    --seg-thumb:rgba(255,255,255,.95);
+    --ink:#0f172a;
+    --ink-2:#334155;
+    --muted:#5b6b82;
+    --accent:#0071e3;
+    --accent-soft:rgba(0,113,227,.11);
+    --accent-glow:rgba(0,113,227,.26);
+    --good:#0d9448;
+    --good-bg:rgba(16,185,129,.12);
+    --warn:#b45309;
+    --warn-bg:rgba(245,158,11,.13);
+    --bad:#dc2626;
+    --bad-bg:rgba(239,68,68,.12);
+    --switch-off:rgba(15,23,42,.16);
+    --shadow-card:0 10px 30px rgba(15,23,42,.055), 0 1px 3px rgba(15,23,42,.04), inset 0 1px 0 var(--glass-edge);
+    --shadow-pill:0 2px 8px rgba(15,23,42,.08), inset 0 1px 0 rgba(255,255,255,.9);
+    --table-hover:rgba(0,113,227,.045);
+  }
+  @media(prefers-color-scheme:dark){
+    :root:not([data-theme="light"]){
+      color-scheme:dark;
+      --bg-base:#090d16;
+      --bg-gradient:
+        radial-gradient(1200px 680px at 10% -8%, rgba(42, 130, 255, .22), transparent 62%),
+        radial-gradient(960px 620px at 92% 4%, rgba(139, 92, 246, .20), transparent 58%),
+        radial-gradient(880px 620px at 52% 108%, rgba(20, 184, 166, .14), transparent 60%),
+        linear-gradient(180deg, #090d16 0%, #0d1322 55%, #090e18 100%);
+      --window-bg:rgba(17,23,37,.58);
+      --window-border:rgba(255,255,255,.12);
+      --window-shadow:0 30px 90px rgba(0,0,0,.55), 0 6px 22px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.14);
+      --toolbar-bg:rgba(22,29,45,.74);
+      --glass:rgba(27,35,54,.68);
+      --glass-strong:rgba(33,43,66,.80);
+      --glass-subtle:rgba(18,24,38,.56);
+      --glass-edge:rgba(255,255,255,.15);
+      --border:rgba(255,255,255,.10);
+      --border-strong:rgba(255,255,255,.18);
+      --input-bg:rgba(13,18,30,.66);
+      --input-focus:rgba(20,27,44,.90);
+      --seg-bg:rgba(255,255,255,.08);
+      --seg-thumb:rgba(255,255,255,.17);
+      --ink:#f1f5f9;
+      --ink-2:#cbd5e1;
+      --muted:#94a3b8;
+      --accent:#3b9eff;
+      --accent-soft:rgba(59,158,255,.16);
+      --accent-glow:rgba(59,158,255,.32);
+      --good:#34d399;
+      --good-bg:rgba(52,211,153,.15);
+      --warn:#fbbf24;
+      --warn-bg:rgba(251,191,36,.15);
+      --bad:#f87171;
+      --bad-bg:rgba(248,113,113,.16);
+      --switch-off:rgba(255,255,255,.20);
+      --shadow-card:0 12px 32px rgba(0,0,0,.34), 0 1px 3px rgba(0,0,0,.22), inset 0 1px 0 var(--glass-edge);
+      --shadow-pill:0 2px 10px rgba(0,0,0,.32), inset 0 1px 0 rgba(255,255,255,.18);
+      --table-hover:rgba(59,158,255,.08);
+    }
+  }
+  :root[data-theme="dark"]{
+    color-scheme:dark;
+    --bg-base:#090d16;
+    --bg-gradient:
+      radial-gradient(1200px 680px at 10% -8%, rgba(42, 130, 255, .22), transparent 62%),
+      radial-gradient(960px 620px at 92% 4%, rgba(139, 92, 246, .20), transparent 58%),
+      radial-gradient(880px 620px at 52% 108%, rgba(20, 184, 166, .14), transparent 60%),
+      linear-gradient(180deg, #090d16 0%, #0d1322 55%, #090e18 100%);
+    --window-bg:rgba(17,23,37,.58);
+    --window-border:rgba(255,255,255,.12);
+    --window-shadow:0 30px 90px rgba(0,0,0,.55), 0 6px 22px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.14);
+    --toolbar-bg:rgba(22,29,45,.74);
+    --glass:rgba(27,35,54,.68);
+    --glass-strong:rgba(33,43,66,.80);
+    --glass-subtle:rgba(18,24,38,.56);
+    --glass-edge:rgba(255,255,255,.15);
+    --border:rgba(255,255,255,.10);
+    --border-strong:rgba(255,255,255,.18);
+    --input-bg:rgba(13,18,30,.66);
+    --input-focus:rgba(20,27,44,.90);
+    --seg-bg:rgba(255,255,255,.08);
+    --seg-thumb:rgba(255,255,255,.17);
+    --ink:#f1f5f9;
+    --ink-2:#cbd5e1;
+    --muted:#94a3b8;
+    --accent:#3b9eff;
+    --accent-soft:rgba(59,158,255,.16);
+    --accent-glow:rgba(59,158,255,.32);
+    --good:#34d399;
+    --good-bg:rgba(52,211,153,.15);
+    --warn:#fbbf24;
+    --warn-bg:rgba(251,191,36,.15);
+    --bad:#f87171;
+    --bad-bg:rgba(248,113,113,.16);
+    --switch-off:rgba(255,255,255,.20);
+    --shadow-card:0 12px 32px rgba(0,0,0,.34), 0 1px 3px rgba(0,0,0,.22), inset 0 1px 0 var(--glass-edge);
+    --shadow-pill:0 2px 10px rgba(0,0,0,.32), inset 0 1px 0 rgba(255,255,255,.18);
+    --table-hover:rgba(59,158,255,.08);
+  }
+  *{box-sizing:border-box}
+  [hidden]{display:none!important}
+  html,body{min-height:100%}
+  body{
+    margin:0;
+    padding:18px max(16px, env(safe-area-inset-right, 0px)) 40px max(16px, env(safe-area-inset-left, 0px));
+    background:var(--bg-base);
+    background-image:var(--bg-gradient);
+    background-attachment:fixed;
+    color:var(--ink);
+    font:13.5px/1.5 var(--font-sans);
+    -webkit-font-smoothing:antialiased;
+    font-feature-settings:"tnum" 1;
+  }
+
+  /* macOS 27 Liquid Glass Window Shell */
+  .app-shell{
+    max-width:1360px;
+    margin:0 auto;
+    border-radius:24px;
+    background:var(--window-bg);
+    border:1px solid var(--window-border);
+    box-shadow:var(--window-shadow);
+    backdrop-filter:blur(34px) saturate(190%);
+    -webkit-backdrop-filter:blur(34px) saturate(190%);
+    overflow:clip;
+  }
+
+  /* Sticky Unified Titlebar */
+  .titlebar{
+    position:sticky;
+    top:0;
+    z-index:40;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:12px;
+    flex-wrap:wrap;
+    padding:12px 18px;
+    background:var(--toolbar-bg);
+    border-bottom:1px solid var(--border);
+    backdrop-filter:blur(28px) saturate(190%);
+    -webkit-backdrop-filter:blur(28px) saturate(190%);
+  }
+  .tb-left{display:flex;align-items:center;gap:12px;min-width:0}
+  .traffic{display:flex;align-items:center;gap:7px;padding-right:4px}
+  .dot{width:12px;height:12px;border-radius:50%;box-shadow:inset 0 -1px 1px rgba(0,0,0,.18), 0 0 0 .5px rgba(0,0,0,.12)}
+  .dot.r{background:#ff5f57}.dot.y{background:#febc2e}.dot.g{background:#28c840}
+  .app-icon{
+    width:30px;height:30px;border-radius:9px;flex:none;
+    display:grid;place-items:center;
+    background:linear-gradient(145deg, #2d9cff 0%, #0066dc 100%);
+    color:#fff;
+    box-shadow:0 4px 12px var(--accent-glow), inset 0 1px 0 rgba(255,255,255,.45);
+  }
+  .title-wrap{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;min-width:0}
+  .title-wrap h1{margin:0;font-size:15.5px;font-weight:700;letter-spacing:-.015em;white-space:nowrap}
+  .badge-pill{
+    display:inline-flex;align-items:center;gap:4px;
+    padding:2px 8px;border-radius:999px;font-size:11px;font-weight:600;
+    background:var(--accent-soft);color:var(--accent);
+    border:1px solid rgba(0,113,227,.16);white-space:nowrap;
+  }
+  .tb-right{display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-width:0}
+  .preset-pill{
+    display:flex;align-items:center;gap:6px;
+    padding:3px 6px 3px 10px;border-radius:999px;
+    background:var(--glass);border:1px solid var(--border);
+    box-shadow:var(--shadow-pill);max-width:100%;
+  }
+  .preset-pill span{font-size:11.5px;color:var(--muted);white-space:nowrap;font-weight:500}
+  .preset-pill select{
+    border:none;background:transparent;padding:3px 4px;font-size:12.5px;font-weight:600;
+    color:var(--ink);width:auto;max-width:210px;outline:none;cursor:pointer;
+  }
+  .glass-btn{
+    display:inline-flex;align-items:center;justify-content:center;gap:5px;
+    padding:6px 12px;border-radius:999px;
+    border:1px solid var(--border);background:var(--glass);
+    color:var(--ink);font-size:12.5px;font-weight:600;
+    cursor:pointer;box-shadow:var(--shadow-pill);
+    transition:transform .14s ease, background .14s ease, box-shadow .14s ease;
+    white-space:nowrap;
+  }
+  .glass-btn:hover{background:var(--glass-strong);transform:translateY(-0.5px)}
+  .glass-btn:active{transform:scale(.97)}
+  .glass-btn.primary{
+    background:linear-gradient(180deg, #1b86ff 0%, #0066dc 100%);
+    color:#fff;border-color:rgba(255,255,255,.25);
+    box-shadow:0 4px 14px var(--accent-glow), inset 0 1px 0 rgba(255,255,255,.35);
+  }
+  .glass-btn.primary:hover{filter:brightness(1.06)}
+  .glass-btn.danger{color:var(--bad)}
+
+  /* Segmented Control */
+  .seg{
+    display:inline-flex;align-items:center;gap:2px;
+    padding:3px;border-radius:999px;
+    background:var(--seg-bg);border:1px solid var(--border);
+  }
+  .seg.full{display:flex;width:100%}
+  .seg.full button{flex:1}
+  .seg button{
+    border:none;background:transparent;color:var(--muted);
+    padding:4px 10px;border-radius:999px;font-size:12px;font-weight:600;
+    cursor:pointer;transition:all .16s ease;white-space:nowrap;
+  }
+  .seg button:hover{color:var(--ink)}
+  .seg button.active{
+    background:var(--seg-thumb);color:var(--ink);
+    box-shadow:var(--shadow-pill);
+  }
+
+  /* 12-Site Quick Dock */
+  .site-dock{
+    display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;
+    padding:9px 18px;
+    border-bottom:1px solid var(--border);
+    background:var(--glass-subtle);
+  }
+  .site-groups{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  .site-group{display:flex;align-items:center;gap:4px;flex-wrap:wrap}
+  .group-tag{font-size:11px;font-weight:600;color:var(--muted);padding-right:3px;letter-spacing:.02em}
+  .site-chip{
+    padding:4px 9px;border-radius:999px;font-size:12px;font-weight:600;
+    border:1px solid transparent;background:transparent;color:var(--ink-2);
+    cursor:pointer;transition:all .15s ease;white-space:nowrap;
+  }
+  .site-chip:hover{background:var(--glass);border-color:var(--border)}
+  .site-chip.active{
+    background:var(--accent);color:#fff;
+    box-shadow:0 3px 10px var(--accent-glow), inset 0 1px 0 rgba(255,255,255,.35);
+  }
+  .preset-banner{font-size:12px;color:var(--muted);max-width:440px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+  /* Main Split Workspace */
+  .workspace{
+    display:grid;
+    grid-template-columns:minmax(360px, .94fr) minmax(430px, 1.26fr);
+    gap:16px;
+    padding:16px 18px 20px;
+    align-items:start;
+  }
+  .col{display:grid;gap:14px;min-width:0}
+  .col-right{position:sticky;top:72px}
+
+  /* Liquid Glass Card */
+  .card{
+    background:var(--glass);
+    border:1px solid var(--border);
+    border-radius:20px;
+    padding:15px 16px;
+    box-shadow:var(--shadow-card);
+    backdrop-filter:blur(24px) saturate(175%);
+    -webkit-backdrop-filter:blur(24px) saturate(175%);
+    min-width:0;
+  }
+  .card-hd{
+    display:flex;align-items:center;justify-content:space-between;gap:8px;
+    margin-bottom:12px;
+  }
+  .card-hd h2{
+    margin:0;font-size:14.5px;font-weight:700;letter-spacing:-.01em;
+    display:flex;align-items:center;gap:7px;
+  }
+  .card-sub{font-size:11.5px;color:var(--muted);font-weight:500}
+
+  /* Inputs & Form Grid */
+  .fgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px 10px}
+  .fgrid-2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px 10px}
+  .fgrid-5{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:9px 8px}
+  .field{display:grid;gap:4px;min-width:0;align-content:start}
+  .field.span2{grid-column:span 2}
+  .field.span3{grid-column:1 / -1}
+  .field > span,.field label{font-size:11.5px;font-weight:600;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  input[type=number],input[type=text],select{
+    width:100%;min-width:0;
+    padding:7px 10px;border-radius:10px;
+    border:1px solid var(--border);
+    background:var(--input-bg);
+    color:var(--ink);
+    font:500 13px/1.35 var(--font-sans);
+    font-variant-numeric:tabular-nums;
+    box-shadow:inset 0 1px 2px rgba(15,23,42,.04);
+    transition:border-color .14s ease, box-shadow .14s ease, background .14s ease;
+  }
+  input:focus,select:focus{
+    outline:none;border-color:var(--accent);background:var(--input-focus);
+    box-shadow:0 0 0 3px var(--accent-soft);
+  }
+  input[readonly]{opacity:.78;cursor:default}
+
+  /* Hero Price Input Box */
+  .hero-input-box{
+    display:flex;align-items:center;gap:10px;
+    padding:9px 12px;border-radius:14px;
+    background:var(--glass-subtle);
+    border:1px solid var(--border);
+    margin-bottom:10px;
+  }
+  .hero-input-box .cur-badge{
+    min-width:38px;height:34px;padding:0 10px;border-radius:10px;
+    display:grid;place-items:center;font:700 14px var(--font-mono);
+    background:var(--accent-soft);color:var(--accent);flex:none;
+  }
+  .hero-input-box .meta{flex:1;min-width:0}
+  .hero-input-box .meta label{display:block;font-size:11px;font-weight:600;color:var(--muted);margin-bottom:1px}
+  .hero-input-box input{
+    border:none;background:transparent;padding:0;font:700 20px/1.2 var(--font-mono);
+    color:var(--ink);box-shadow:none;
+  }
+  .hero-input-box input:focus{box-shadow:none;background:transparent}
+  .hero-input-box .rmb-eq{font:600 12px var(--font-mono);color:var(--muted);white-space:nowrap}
+
+  /* macOS Toggle Switch */
+  .switch-list{display:grid;gap:7px;margin-top:9px}
+  .switch-row{
+    display:flex;align-items:center;justify-content:space-between;gap:10px;
+    padding:7px 10px;border-radius:11px;
+    background:var(--glass-subtle);border:1px solid var(--border);
+    cursor:pointer;user-select:none;
+  }
+  .switch-row span{font-size:12.5px;font-weight:500;color:var(--ink-2);line-height:1.35}
+  .switch{position:relative;width:36px;height:21px;flex:none}
+  .switch input{position:absolute;opacity:0;width:0;height:0}
+  .slider{
+    position:absolute;inset:0;border-radius:999px;background:var(--switch-off);
+    transition:background .18s ease;box-shadow:inset 0 1px 2px rgba(0,0,0,.15);
+  }
+  .slider::before{
+    content:"";position:absolute;width:17px;height:17px;left:2px;top:2px;border-radius:50%;
+    background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.28);transition:transform .18s cubic-bezier(.34,1.56,.64,1);
+  }
+  .switch input:checked + .slider{background:var(--accent)}
+  .switch input:checked + .slider::before{transform:translateX(15px)}
+  .switch input:focus-visible + .slider{box-shadow:0 0 0 3px var(--accent-soft)}
+
+  /* Inline Alert & Telemetry */
+  .fx-alert{
+    display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;
+    margin-top:9px;padding:8px 11px;border-radius:12px;
+    background:var(--bad-bg);border:1px solid rgba(239,68,68,.26);font-size:12px;color:var(--bad);
+  }
+  .sub-panel{
+    margin-top:9px;padding:10px 11px;border-radius:13px;
+    background:var(--glass-subtle);border:1px solid var(--border);
+  }
+  .telemetry{
+    display:flex;flex-wrap:wrap;gap:6px;margin-top:9px;
+  }
+  .tele-chip{
+    font-size:11.5px;color:var(--ink-2);padding:4px 9px;border-radius:999px;
+    background:var(--glass-subtle);border:1px solid var(--border);
+    font-variant-numeric:tabular-nums;
+  }
+  .tele-chip b{color:var(--ink);font-family:var(--font-mono)}
+  .hint-note{font-size:11.5px;color:var(--muted);margin:8px 0 0;line-height:1.45}
+
+  /* Right Cockpit: 3 Hero KPI Cards */
+  .kpi-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+  .kpi-card{
+    position:relative;padding:13px 14px;border-radius:16px;
+    background:var(--glass-strong);border:1px solid var(--border);
+    box-shadow:var(--shadow-card);min-width:0;
+  }
+  .kpi-card .k-label{font-size:11.5px;font-weight:600;color:var(--muted);display:flex;align-items:center;justify-content:space-between;gap:4px}
+  .kpi-card .k-val{
+    margin:5px 0 3px;font:700 clamp(21px,2.2vw,28px)/1.15 var(--font-mono);
+    letter-spacing:-.025em;font-variant-numeric:tabular-nums;
+  }
+  .kpi-card .k-sub{font-size:11.5px;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .status-pill{
+    display:inline-flex;align-items:center;gap:4px;padding:2px 7px;border-radius:999px;
+    font-size:10.5px;font-weight:700;white-space:nowrap;
+  }
+  .c-good{color:var(--good)}.bg-good{background:var(--good-bg);color:var(--good)}
+  .c-warn{color:var(--warn)}.bg-warn{background:var(--warn-bg);color:var(--warn)}
+  .c-bad{color:var(--bad)}.bg-bad{background:var(--bad-bg);color:var(--bad)}
+
+  /* 4-Chip Ratio Ribbon */
+  .ratio-strip{
+    display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;
+    margin-top:10px;
+  }
+  .ratio-chip{
+    padding:7px 10px;border-radius:12px;background:var(--glass-subtle);border:1px solid var(--border);
+    display:flex;flex-direction:column;gap:1px;
+  }
+  .ratio-chip span{font-size:10.5px;color:var(--muted);font-weight:600}
+  .ratio-chip b{font:700 13px var(--font-mono);color:var(--ink)}
+
+  /* Warnings Stack */
+  .warn-stack{display:grid;gap:7px;margin-top:10px}
+  .warn-item{
+    padding:8px 11px;border-radius:12px;font-size:12px;line-height:1.45;
+    display:flex;align-items:flex-start;gap:7px;
+  }
+  .warn-item.severe{background:var(--bad-bg);border:1px solid rgba(239,68,68,.24);color:var(--bad)}
+  .warn-item.info{background:var(--warn-bg);border:1px solid rgba(245,158,11,.24);color:var(--warn)}
+
+  /* Stacked Waterfall Bar */
+  .bar-track{
+    height:14px;border-radius:999px;overflow:hidden;display:flex;gap:1.5px;
+    background:var(--seg-bg);padding:1.5px;margin:10px 0 7px;
+  }
+  .bar-seg{height:100%;border-radius:999px;transition:width .2s ease}
+  .legend{display:flex;flex-wrap:wrap;gap:6px 12px;font-size:11.5px;color:var(--muted)}
+  .legend-item{display:inline-flex;align-items:center;gap:5px}
+  .legend-dot{width:8px;height:8px;border-radius:3px;flex:none}
+
+  /* Reverse Pricing 4-Grid */
+  .rev-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:12px}
+  .rev-box{
+    padding:9px 10px;border-radius:13px;background:var(--glass-subtle);border:1px solid var(--border);
+  }
+  .rev-box.target{background:var(--accent-soft);border-color:rgba(0,113,227,.26)}
+  .rev-box .rk{font-size:11px;font-weight:600;color:var(--muted)}
+  .rev-box .rv{font:700 15px/1.3 var(--font-mono);color:var(--ink);margin-top:2px}
+  .rev-box.target .rv{color:var(--accent)}
+  .rev-box .rd{font-size:10.5px;color:var(--muted);margin-top:1px}
+
+  /* Tables */
+  .scroll{overflow-x:auto;margin-top:10px;border-radius:13px;border:1px solid var(--border);background:var(--glass-subtle)}
+  table{width:100%;border-collapse:collapse;font-size:12.5px}
+  th,td{padding:8px 10px;border-bottom:1px solid var(--border);text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+  th{font-size:11.5px;font-weight:600;color:var(--muted);background:var(--glass-subtle)}
+  th:first-child,td:first-child{text-align:left}
+  tr:last-child td{border-bottom:none}
+  tbody tr:hover td{background:var(--table-hover)}
+  td.num{font-family:var(--font-mono)}
+  tr.total-row td{font-weight:700;background:var(--glass)}
+  .matrix input{width:86px;padding:4px 7px;border-radius:8px;font-size:12px;text-align:right}
+  .matrix td.route{min-width:130px;max-width:210px;white-space:normal;font-size:11.5px;color:var(--muted);text-align:left}
+
+  /* Trace Box */
+  .trace-card{
+    margin-top:12px;padding:11px 13px;border-radius:14px;
+    background:var(--glass-subtle);border:1px solid var(--border);
+  }
+  .trace-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:6px}
+  .trace-body{white-space:pre-line;font-size:12px;line-height:1.55;color:var(--ink-2);overflow-wrap:anywhere}
+
+  /* SKU Helper & Color Swatch Grid */
+  .sku-result{
+    display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0;
+  }
+  .sku-pill{
+    display:flex;align-items:center;justify-content:space-between;gap:8px;
+    padding:10px 13px;border-radius:14px;background:var(--glass-strong);border:1px solid var(--border);
+  }
+  .sku-pill small{display:block;font-size:11px;color:var(--muted);font-weight:600}
+  .sku-pill b{font:700 16px var(--font-mono);color:var(--accent);letter-spacing:.02em}
+  .swatch-grid{
+    display:grid;grid-template-columns:repeat(auto-fill,minmax(122px,1fr));gap:6px;margin-top:8px;
+  }
+  .swatch-chip{
+    display:flex;align-items:center;gap:7px;padding:5px 8px;border-radius:10px;
+    border:1px solid var(--border);background:var(--glass-subtle);
+    cursor:pointer;font-size:11.5px;color:var(--ink-2);text-align:left;transition:all .12s ease;
+  }
+  .swatch-chip:hover{background:var(--glass-strong);border-color:var(--border-strong)}
+  .swatch-chip.active{background:var(--accent-soft);border-color:var(--accent);color:var(--ink);font-weight:600}
+  .swatch-dot{width:12px;height:12px;border-radius:50%;flex:none;border:1px solid rgba(128,128,128,.35)}
+  .swatch-code{margin-left:auto;font:700 10.5px var(--font-mono);color:var(--muted)}
+
+  .del-btn{
+    border:none;background:transparent;color:var(--muted);cursor:pointer;
+    padding:2px 6px;border-radius:6px;font-size:13px;
+  }
+  .del-btn:hover{background:var(--bad-bg);color:var(--bad)}
+
+  .footer-bar{
+    padding:12px 18px;border-top:1px solid var(--border);
+    background:var(--glass-subtle);font-size:11.5px;color:var(--muted);
+    display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;
+  }
+
+  @media(max-width:1020px){
+    .workspace{grid-template-columns:1fr}
+    .col-right{position:static}
+  }
+  @media(max-width:680px){
+    body{padding:8px 8px 28px}
+    .app-shell{border-radius:18px}
+    .titlebar{padding:10px 12px}
+    .traffic{display:none}
+    .workspace{padding:12px}
+    .kpi-grid,.rev-grid,.sku-result{grid-template-columns:1fr}
+    .ratio-strip{grid-template-columns:repeat(2,1fr)}
+    .fgrid,.fgrid-5{grid-template-columns:repeat(2,minmax(0,1fr))}
+  }
+</style>
+</head>
+<body>
+<div class="app-shell">
+  <!-- Unified macOS 27 Liquid Glass Titlebar -->
+  <header class="titlebar">
+    <div class="tb-left">
+      <div class="traffic" aria-hidden="true">
+        <span class="dot r"></span><span class="dot y"></span><span class="dot g"></span>
+      </div>
+      <div class="app-icon" aria-hidden="true">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="4" y="2" width="16" height="20" rx="3.5"/>
+          <line x1="8" y1="6.5" x2="16" y2="6.5"/>
+          <path d="M8 11.5h2M14 11.5h2M8 15.5h2M14 15.5h2M8 19h8"/>
+        </svg>
+      </div>
+      <div class="title-wrap">
+        <h1>亚马逊精铺利润计算器</h1>
+        <span class="badge-pill">v2 · 8表全站点</span>
+      </div>
+    </div>
+
+    <div class="tb-right">
+      <div class="preset-pill">
+        <span>方案预设</span>
+        <select id="preset" aria-label="产品方案预设"></select>
+      </div>
+      <button id="reload" class="glass-btn" type="button" title="重置为所选预设初始参数">重载</button>
+      <button id="quickSaveBtn" class="glass-btn primary" type="button">+ 保存对比</button>
+      <div class="seg" id="themeSeg" role="group" aria-label="界面外观">
+        <button type="button" data-theme-val="light">浅色</button>
+        <button type="button" data-theme-val="dark">深色</button>
+        <button type="button" data-theme-val="auto" class="active">自动</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- 12-Site Dock -->
+  <nav class="site-dock" aria-label="站点快速切换">
+    <div id="siteDock" class="site-groups"></div>
+    <div id="presetNote" class="preset-banner"></div>
+  </nav>
+
+  <!-- Main Workspace -->
+  <main class="workspace">
+    <!-- Left Inspector -->
+    <div class="col">
+      <!-- Card 1: 站点与销售条件 -->
+      <section class="card">
+        <div class="card-hd">
+          <h2>① 站点与销售条件</h2>
+          <span class="card-sub">利润测算 G–N 列</span>
+        </div>
+
+        <div class="hero-input-box">
+          <div id="curBadge" class="cur-badge">€</div>
+          <div class="meta">
+            <label for="price">含税售价 O（当地币种）</label>
+            <input id="price" type="number" step="any" min="0">
+          </div>
+          <div id="priceRmbEq" class="rmb-eq">¥0.00</div>
+        </div>
+
+        <div id="sales" class="fgrid-2"></div>
+        <div id="salesRates" class="fgrid-5" style="margin-top:9px"></div>
+
+        <div id="fxAlert" class="fx-alert" hidden>
+          <span id="fxAlertMsg"></span>
+          <div style="display:flex;gap:6px;flex-wrap:wrap">
+            <button id="refFx" class="glass-btn" type="button"></button>
+            <button id="rawFx" class="glass-btn" type="button">恢复原表汇率</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Card 2: 采购货本与箱规尺重 -->
+      <section class="card">
+        <div class="card-hd">
+          <h2>② 货本与尺重箱规</h2>
+          <span class="card-sub">产品信息表 F–T 列</span>
+        </div>
+
+        <div class="seg full" id="costModeSeg" role="group" aria-label="货本口径">
+          <button type="button" data-val="parts">组件报价合计</button>
+          <button type="button" data-val="total">整套货本（直接输入）</button>
+        </div>
+        <div id="costGrid" class="fgrid" style="margin-top:9px"></div>
+        <div id="costSwitchWrap" class="switch-list"></div>
+
+        <div class="seg full" id="massModeSeg" role="group" aria-label="毛重口径" style="margin-top:12px">
+          <button type="button" data-val="parts">组件克重推算</button>
+          <button type="button" data-val="measured">实测整套毛重</button>
+        </div>
+        <div id="massGrid" class="fgrid" style="margin-top:9px"></div>
+
+        <div class="switch-list" style="margin-top:10px">
+          <label class="switch-row">
+            <span>圆片自动排箱推算（不嵌套，自动计算 L/W/H）</span>
+            <span class="switch"><input id="autoBox" type="checkbox"><span class="slider"></span></span>
+          </label>
+        </div>
+        <div id="autoBoxPanel" class="sub-panel" hidden>
+          <div class="fgrid">
+            <label class="field"><span>排箱圆片数</span><input id="boxQty" type="number" step="1" min="1"></label>
+            <label class="field"><span>单片直径 cm</span><input id="dia" type="number" step="0.1" min="0.1"></label>
+            <label class="field"><span>单片厚度 cm</span><input id="thick" type="number" step="0.05" min="0.05"></label>
+            <label class="field"><span>四周/顶余量 cm</span><input id="margin" type="number" step="0.1" min="0"></label>
+            <label class="field"><span>每层排几列</span><input id="nx" type="number" step="1" min="1"></label>
+            <label class="field"><span>每层排几行</span><input id="ny" type="number" step="1" min="1"></label>
+          </div>
+          <div id="layersNote" class="hint-note" style="margin-top:6px"></div>
+        </div>
+
+        <div id="dimsGrid" class="fgrid" style="margin-top:9px"></div>
+        <div id="telemetry" class="telemetry"></div>
+      </section>
+
+      <!-- Card 3: 尾程 FBA 费卡 -->
+      <section class="card">
+        <div class="card-hd">
+          <h2>③ 尾程 FBA 费卡</h2>
+          <span class="card-sub">2026 四大区域标准</span>
+        </div>
+        <div id="cards" class="fgrid-2"></div>
+        <div id="cardSwitches" class="switch-list"></div>
+        <p id="modeNote" class="hint-note"></p>
+      </section>
+    </div>
+
+    <!-- Right Cockpit (Sticky) -->
+    <aside class="col col-right">
+      <section class="card">
+        <div class="card-hd">
+          <h2>实时利润决策驾驶舱</h2>
+          <span id="sitePill" class="badge-pill">DE · €</span>
+        </div>
+
+        <div class="kpi-grid" id="summary" aria-live="polite"></div>
+        <div class="ratio-strip" id="ratioStrip"></div>
+        <div class="warn-stack" id="warnings" role="status"></div>
+
+        <!-- Workspace Tabs -->
+        <div class="seg full" id="rightTabSeg" role="tablist" style="margin-top:12px">
+          <button type="button" role="tab" data-tab="overview" class="active">利润拆解</button>
+          <button type="button" role="tab" data-tab="matrix">八站联算</button>
+          <button type="button" role="tab" data-tab="compare">方案对比 (<span id="cmpCount">0</span>)</button>
+          <button type="button" role="tab" data-tab="sku">SKU / 色码</button>
+        </div>
+
+        <!-- Tab 1: Overview -->
+        <div id="tab-overview">
+          <div class="bar-track" id="barTrack"></div>
+          <div class="legend" id="barLegend"></div>
+          <div class="rev-grid" id="revGrid"></div>
+          <div class="scroll">
+            <table>
+              <thead><tr><th>售价构成拆解（每套）</th><th>本币</th><th>人民币</th><th>占售价</th></tr></thead>
+              <tbody id="details"></tbody>
+            </table>
+          </div>
+          <div class="trace-card">
+            <div class="trace-head">
+              <strong style="font-size:12.5px">尾程定档 & 物理计费依据</strong>
+              <span id="sourceBadge" class="badge-pill">—</span>
+            </div>
+            <div id="trace" class="trace-body"></div>
+          </div>
+          <p class="hint-note">R 不含头程。R/S/T/U 按当前命中的尾程费反推；若反推售价跨低价门槛，请改售价重算。红线为负表示零货本仍不达 15%。</p>
+        </div>
+
+        <!-- Tab 2: 8-Site Matrix -->
+        <div id="tab-matrix" hidden>
+          <p class="hint-note" style="margin-top:10px">输入当地试算售价（留空按当前站售价汇率折算）。非当前站自动启用对应费表，不沿用手填尾程。</p>
+          <div class="scroll">
+            <table class="matrix">
+              <thead><tr><th>站点</th><th>当地售价</th><th>头程 ¥</th><th>尾程</th><th>U 15%价</th><th>利润 ¥</th><th>利润率 W</th><th>X/Y/Z</th><th>费卡 / 状态</th></tr></thead>
+              <tbody id="matrix"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Tab 3: Scenario Comparison -->
+        <div id="tab-compare" hidden>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:12px">
+            <input id="cmpLabel" type="text" placeholder="可选：输入备注名（如 软木3号-20片）" style="flex:1;min-width:170px">
+            <button id="saveBtn" class="glass-btn primary" type="button">保存当前</button>
+            <button id="copyBtn" class="glass-btn" type="button">复制 Excel 表格</button>
+            <button id="clearBtn" class="glass-btn danger" type="button">清空</button>
+          </div>
+          <div class="scroll">
+            <table>
+              <thead><tr><th>方案</th><th>货本¥</th><th>毛重kg</th><th>箱规cm</th><th>FBA</th><th>售价</th><th>利润¥</th><th>利润率</th><th>15%红线¥</th><th></th></tr></thead>
+              <tbody id="compare"><tr><td colspan="10" style="text-align:center;color:var(--muted)">点击右上角「+ 保存对比」即可把多个方案摆在一起对比</td></tr></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Tab 4: SKU / SPU Helper -->
+        <div id="tab-sku" hidden>
+          <div id="naming" class="fgrid" style="margin-top:12px"></div>
+          <div class="sku-result">
+            <div class="sku-pill">
+              <div><small>SPU（合规款编码）</small><b id="spuText">—</b></div>
+              <button id="copySpu" class="glass-btn" type="button">复制</button>
+            </div>
+            <div class="sku-pill">
+              <div><small>SKU（含属性色码）</small><b id="skuText">—</b></div>
+              <button id="copySku" class="glass-btn" type="button">复制</button>
+            </div>
+          </div>
+          <div id="skuErr" class="hint-note c-bad"></div>
+          <div class="card-sub" style="margin-top:6px">点击下方原表 27 色色卡快速切换色码：</div>
+          <div id="swatchGrid" class="swatch-grid"></div>
+        </div>
+      </section>
+    </aside>
+  </main>
+
+  <footer class="footer-bar">
+    <span>同源依据：《精铺利润核算表.xlsx》（4 表）+《各国-FBA配送费用收费标准-2026.xls》（4 表）+ 德国 2026-11-02 标准费卡</span>
+    <span>未自动计入：Pan-EU 低量库存费、高退货处理费、BE/IE 独立站｜离线单文件 · 原始 Excel 只读</span>
+  </footer>
+</div>
+<script id="calc-engine">
+/* Public contract v2. Rates are fractions, dimensions cm, mass kg (pcW/boxW/rackW in g).
+   compute(params) -> {ok, warnings:[{code,message}], shipping, fba, R..Z, cap15, ...}.
+   Unsupported rows => fee and dependent results null, never a synthetic zero.
+   computeMultiSite(baseParams, sitePricesMap) -> object keyed by site. Explicit null price means unknown.
+   All data/functions below are independent of UI and work with only a window object. */
+(function(root){'use strict';
+const SOURCE = {"SITES":{"US":{"currency":"USD","symbol":"$","fx":6.78,"vat":0.0,"vatMode":"rate0","head":12.0},"CA":{"currency":"CAD","symbol":"CA$","fx":5.0,"vat":0.0,"vatMode":"rate0","head":9.6},"MX":{"currency":"MXN","symbol":"MX$","fx":0.393,"vat":0.0,"vatMode":"rate0","head":31.5},"UK":{"currency":"GBP","symbol":"£","fx":9.15,"vat":0.166666666666667,"vatMode":"inclusive","head":8.0},"DE":{"currency":"EUR","symbol":"€","fx":7.83,"vat":0.159663865546218,"vatMode":"inclusive","head":12.0},"FR":{"currency":"EUR","symbol":"€","fx":7.83,"vat":0.166666666666667,"vatMode":"inclusive","head":12.0},"IT":{"currency":"EUR","symbol":"€","fx":7.83,"vat":0.180327868852459,"vatMode":"inclusive","head":12.0},"ES":{"currency":"EUR","symbol":"€","fx":7.83,"vat":0.173553719008264,"vatMode":"inclusive","head":12.0},"NL":{"currency":"EUR","symbol":"€","fx":7.83,"vat":0.173553719008264,"vatMode":"inclusive","head":12},"SE":{"currency":"SEK","symbol":"kr","fx":7.83,"vat":0.2,"vatMode":"inclusive","head":12,"refFx":0.68},"PL":{"currency":"PLN","symbol":"zł","fx":7.83,"vat":0.186991869918699,"vatMode":"inclusive","head":12,"refFx":1.82},"JP":{"currency":"JPY","symbol":"¥","fx":0.043,"vat":0.1,"vatMode":"excel","head":12.0}},"COLOR_CODES":{"WH":{"zh":"白色","en":"White"},"BK":{"zh":"黑色","en":"Black"},"RD":{"zh":"红色","en":"Red"},"BU":{"zh":"蓝色","en":"Blue"},"GN":{"zh":"绿色","en":"Green"},"YE":{"zh":"黄色","en":"Yellow"},"OG":{"zh":"橙色","en":"Orange"},"PU":{"zh":"紫色","en":"Purple"},"PK":{"zh":"粉色","en":"Pink"},"GY":{"zh":"灰色","en":"Gray"},"BN":{"zh":"棕色","en":"Brown"},"GD":{"zh":"金色","en":"Gold"},"SV":{"zh":"银色","en":"Silver"},"TP":{"zh":"透明","en":"Transparent"},"NV":{"zh":"海军蓝 / 藏青","en":"Navy"},"KH":{"zh":"卡其","en":"Khaki"},"BE":{"zh":"米色","en":"Beige"},"MT":{"zh":"薄荷绿","en":"Mint"},"BG":{"zh":"酒红","en":"Burgundy"},"RG":{"zh":"玫瑰金","en":"Rose Gold"},"MC":{"zh":"多色","en":"Multi Color"},"IV":{"zh":"象牙白","en":"Ivory"},"DB":{"zh":"深蓝","en":"Dark Blue"},"LB":{"zh":"浅蓝","en":"Light Blue"},"DR":{"zh":"深红","en":"Dark Red"},"NGY":{"zh":"纳多灰（水泥灰）","en":"Nardo Grey"},"MX":{"zh":"混色","en":"mixing"}},"US":{"16":[[2.29,0],[3.06,0],[3.06,0],[2.43,0],[3.32,0],[3.58,0]],"17":[[2.38,0],[3.15,0],[3.15,0],[2.49,0],[3.42,0],[3.68,0]],"18":[[2.47,0],[3.24,0],[3.24,0],[2.56,0],[3.45,0],[3.71,0]],"19":[[2.56,0],[3.33,0],[3.33,0],[2.66,0],[3.54,0],[3.8,0]],"20":[[2.66,0],[3.43,0],[3.43,0],[2.77,0],[3.68,0],[3.94,0]],"21":[[2.76,0],[3.53,0],[3.53,0],[2.82,0],[3.78,0],[4.04,0]],"22":[[2.83,0],[3.6,0],[3.6,0],[2.92,0],[3.91,0],[4.17,0]],"23":[[2.88,0],[3.65,0],[3.65,0],[2.95,0],[3.96,0],[4.22,0]],"24":[[2.91,0],[3.68,0],[3.68,0],[2.91,0],[3.73,0],[3.99,0]],"25":[[3.13,0],[3.9,0],[3.9,0],[3.13,0],[3.95,0],[4.21,0]],"26":[[3.38,0],[4.15,0],[4.15,0],[3.38,0],[4.2,0],[4.46,0]],"27":[[3.78,0],[4.55,0],[4.55,0],[3.78,0],[4.6,0],[4.86,0]],"28":[[4.22,0],[4.99,0],[4.99,0],[4.22,0],[5.04,0],[5.3,0]],"29":[[4.6,0],[5.37,0],[5.37,0],[4.6,0],[5.42,0],[5.68,0]],"30":[[4.75,0],[5.52,0],[5.52,0],[4.75,0],[5.57,0],[5.83,0]],"31":[[5.0,0],[5.77,0],[5.77,0],[5.0,0],[5.82,0],[6.08,0]],"32":[[5.1,0],[5.87,0],[5.87,0],[5.1,0],[5.92,0],[6.18,0]],"33":[[5.28,0],[6.05,0],[6.05,0],[5.28,0],[6.1,0],[6.36,0]],"34":[[5.44,0],[6.21,0],[6.21,0],[5.44,0],[6.26,0],[6.52,0]],"35":[[5.85,0],[6.62,0],[6.62,0],[5.85,0],[6.67,0],[6.93,0]],"36":[[6.15,0.08],[6.92,0.08],[6.92,0.08],[6.15,0.08],[6.97,0.08],[7.23,0.08]],"37":[[8.84,0.38],[9.61,0.38],[9.61,0.38],[6.78,0.38],[7.55,0.38],[7.55,0.38]],"38":[[8.84,0.38],[9.61,0.38],[9.61,0.38],[8.58,0.38],[9.35,0.38],[9.35,0.38]],"39":[[25.56,0.38],[26.33,0.38],[26.33,0.38],[25.56,0.38],[26.33,0.38],[26.33,0.38]],"40":[[39.35,0.75],[40.12,0.75],[40.12,0.75],[36.55,0.75],[37.32,0.75],[37.32,0.75]],"41":[[54.04,0.75],[54.81,0.75],[54.81,0.75],[50.55,0.75],[51.32,0.75],[51.32,0.75]],"42":[[194.18,0.19],[194.95,0.19],[194.95,0.19],[194.18,0.19],[194.95,0.19],[194.95,0.19]]},"CA":{"39":[4.46,4.73],"40":[4.71,4.99],"41":[5.01,5.31],"42":[5.28,5.6],"43":[5.62,5.95],"44":[5.92,6.28],"45":[6.12,6.49],"46":[6.36,6.74],"47":[6.73,7.13],"48":[7.23,7.65],"49":[7.4,7.84],"50":[7.71,8.17],"51":[7.95,8.43],"52":[8.25,8.74],"53":[8.49,8.99],"54":[8.58,9.1],"55":[8.84,9.37],"56":[9.04,9.58],"57":[9.29,9.85],"58":[9.6,10.17],"59":[10.32,11.0],"61":[0.09,0.09],"62":[15.43,16.77],"63":[0.46,0.46],"64":[37.78,41.64],"65":[0.52,0.52],"66":[82.2,89.59],"67":[0.58,0.58],"68":[150.78,166.85],"69":[0.58,0.58]},"EU":{"25":[2.83,0.02,3.04,0.05,3.3,0.05,4.97,0.03,4.54,0.02,3.55,0.04],"26":[2.87,0.02,3.08,0.06,3.34,0.06,5.01,0.05,4.58,0.03,3.59,0.04],"27":[2.91,0.02,3.12,0.07,3.38,0.07,5.05,0.08,4.62,0.06,3.62,0.05],"28":[2.97,0.02,3.24,0.07,3.5,0.07,5.45,0.08,4.83,0.06,3.85,0.07],"29":[3.1,0.03,3.47,0.07,3.73,0.07,5.69,0.08,5.05,0.07,3.91,0.08],"30":[3.34,0.03,3.71,0.07,3.97,0.07,6.16,0.08,5.3,0.08,4.08,0.11],"31":[3.97,0.03,4.12,0.08,4.38,0.08,6.25,0.08,5.44,0.08,4.53,0.11],"34":[3.43,0.07,3.25,0.01,3.48,0.07,40.91,0.77],"35":[3.52,0.07,3.29,0.01,3.52,0.07,41.51,0.77],"36":[3.62,0.08,3.33,0.01,3.67,0.07,42.07,0.77],"37":[3.77,0.08,3.37,0.01,3.84,0.08,45.06,0.89],"38":[4.01,0.08,3.41,0.01,4.15,0.08,46.44,0.89],"39":[4.06,0.08,3.45,0.01,4.2,0.08,46.76,0.89],"40":[4.15,0.08,3.57,0.02,4.34,0.08,47.18,0.89],"45":[6.8,0.01,7.06,0.01,6.8,0.01,6.8,0.01,6.8,0.01],"46":[7.25,0.02,7.51,0.02,7.25,0.02,7.25,0.02,7.25,0.02],"47":[8.15,0.04,8.41,0.04,8.15,0.04,8.15,0.04,8.15,0.04],"48":[8.61,0.05,8.87,0.05,8.61,0.05,8.61,0.05,8.61,0.05],"49":[10.42,0.09,10.68,0.09,10.42,0.09,10.42,0.09,10.42,0.09],"50":[10.87,0.09,11.13,0.09,10.87,0.09,10.87,0.09,10.87,0.09],"51":[11.78,0.09,12.04,0.09,11.78,0.09,11.78,0.09,11.78,0.09],"54":[7.15,0.05,30.56,0.21,7.15,0.05,73.57,0.5],"55":[7.58,0.05,32.42,0.21,7.58,0.05,78.04,0.5],"56":[8.5,0.05,36.35,0.21,8.5,0.05,87.49,0.5],"57":[8.69,0.05,37.17,0.21,8.69,0.05,89.48,0.5],"58":[10.53,0.05,45.02,0.21,10.53,0.05,108.36,0.5],"59":[10.62,0.05,45.43,0.21,10.62,0.05,109.36,0.5],"60":[13.52,0.07,57.82,0.29,13.52,0.07,139.18,0.7],"65":[3.24,0.01,5.61,0.01,6.7,0.05,70.92,0.48],"66":[3.46,0.01,5.98,0.01,7.11,0.05,75.24,0.48],"67":[3.89,0.02,6.73,0.03,7.97,0.05,84.34,0.48],"68":[4.1,0.03,7.1,0.04,8.15,0.05,86.26,0.48],"69":[4.97,0.04,8.6,0.07,9.87,0.05,104.47,0.48],"70":[5.18,0.04,8.97,0.07,9.96,0.05,105.43,0.48],"71":[5.62,0.04,9.72,0.07,12.68,0.06,134.18,0.67],"77":[null,2.92,3.19,3.45],"78":[null,0.02,0.05,0.05],"79":[null,2.96,3.23,3.49],"80":[null,0.02,0.06,0.06],"81":[null,3.0,3.27,3.53],"82":[null,0.02,0.07,0.07],"83":[null,3.06,3.4,3.66],"84":[null,0.02,0.07,0.07],"85":[null,3.19,3.64,3.9],"86":[null,0.03,0.07,0.07],"87":[null,3.44,3.89,4.15],"88":[null,0.03,0.07,0.07],"89":[null,4.09,4.32,4.58],"90":[null,0.03,0.08,0.08],"97":[null,7.13,7.39,5.88,3.34],"98":[null,0.01,0.01,0.01,0.01],"99":[null,7.6,7.86,6.27,3.56],"100":[null,0.02,0.02,0.01,0.01],"101":[null,8.55,8.81,7.06,4.01],"102":[null,0.04,0.04,0.03,0.02],"103":[null,9.03,9.29,7.45,4.22],"104":[null,0.05,0.05,0.04,0.03],"105":[null,10.93,11.19,9.02,5.12],"106":[null,0.09,0.09,0.07,0.04],"107":[null,11.4,11.66,9.41,5.34],"108":[null,0.09,0.09,0.07,0.04],"109":[null,12.35,12.61,10.19,5.79],"110":[null,0.09,0.09,0.07,0.04],"126":[0.07,0.07,0.08,0.08,0.09],"127":[0.08,0.07,0.08,0.08,0.09],"128":[0.08,0.08,0.09,0.09,0.1],"129":[0.12,0.12,0.13,0.14,0.15],"130":[0.13,0.13,0.14,0.15,0.17],"131":[0.14,0.14,0.15,0.16,0.18],"132":[0.18,0.18,0.18,0.19,0.25],"196":[null,null,1.46,1.61,1.87,2.24,2.64,2.15,1.96,28.71,1.68,1.74],"197":[null,null,1.5,1.64,1.9,2.26,2.65,2.21,2.0,28.91,1.7,1.77],"198":[null,null,1.52,1.66,1.92,2.27,2.67,2.23,2.0,29.07,1.7,1.78],"199":[null,null,1.67,1.8,2.06,2.79,2.79,2.55,2.08,30.56,1.72,1.83],"200":[null,null,1.7,1.83,2.09,2.81,2.81,2.59,2.11,30.74,1.73,1.86],"201":[null,null,1.73,1.86,2.12,2.81,2.81,2.61,2.16,31.56,1.74,1.98],"202":[null,null,1.87,2.02,2.28,3.31,3.04,2.85,2.25,36.61,1.83,2.12],"203":[null,null,2.42,2.39,2.65,3.96,3.35,3.0,2.91,37.79,1.89,2.66],"204":[null,null,2.65,2.78,3.04,4.31,3.59,3.23,3.26,40.84,1.91,2.96],"205":[null,null,2.67,2.78,3.04,4.31,3.59,3.23,3.13,41.23,1.81,2.64],"206":[null,null,2.7,2.99,3.25,4.71,3.91,3.46,3.17,43.31,1.86,2.96],"217":[null,null,5.08,5.34,5.15,53.13,20.82],"218":[null,null,5.11,5.37,5.18,53.67,20.98],"219":[null,null,5.16,5.42,5.2,53.77,21.07],"220":[null,null,5.47,5.73,5.53,57.31,22.49],"221":[null,null,5.5,5.76,5.54,57.42,22.53],"222":[null,null,5.5,5.76,5.56,57.57,22.61],"223":[null,null,5.53,5.79,5.6,57.91,22.95],"224":[null,null,6.09,6.35,5.97,62.44,24.57],"225":[null,null,6.72,6.98,6.59,67.57,29.68],"226":[null,null,6.61,6.87,6.59,67.83,29.68],"227":[null,null,7.05,7.31,7.21,73.94,32.33]},"JP":[{"name":"小件","kg":0.25,"rates":[288.0,222.0],"row":16,"dims":[25.0,18.0,2.0]},{"name":"标准 1.0","kg":1.0,"rates":[318.0,252.0],"row":17,"dims":[35.0,30.0,3.3]},{"name":"标准 2a","kg":2.0,"rates":[410.0,344.0],"row":18,"sum":20.0,"std":true},{"name":"标准 2b","kg":2.0,"rates":[415.0,358.0],"row":19,"sum":30.0,"std":true},{"name":"标准 2c","kg":2.0,"rates":[420.0,371.0],"row":20,"sum":40.0,"std":true},{"name":"标准 2d","kg":2.0,"rates":[425.0,379.0],"row":21,"sum":50.0,"std":true},{"name":"标准 2e","kg":2.0,"rates":[430.0,391.0],"row":22,"sum":60.0,"std":true},{"name":"标准 3.0","kg":5.0,"rates":[472.0,427.0],"row":23,"sum":80.0,"std":true},{"name":"标准 4.0","kg":9.0,"rates":[532.0,466.0],"row":24,"sum":100.0,"std":true},{"name":"大件 1.0","kg":2.0,"rates":[589.0,523.0],"row":25,"sum":60.0,"std":false},{"name":"大件 2.0","kg":5.0,"rates":[624.0,558.0],"row":26,"sum":80.0,"std":false},{"name":"大件 3.0","kg":10.0,"rates":[675.0,609.0],"row":27,"sum":100.0,"std":false},{"name":"大件 4.0","kg":15.0,"rates":[781.0,715.0],"row":28,"sum":120.0,"std":false},{"name":"大件 5.0","kg":20.0,"rates":[1020.0,954.0],"row":29,"sum":140.0,"std":false},{"name":"大件 6.0","kg":25.0,"rates":[1100.0,1034.0],"row":30,"sum":160.0,"std":false},{"name":"大件 7.0","kg":30.0,"rates":[1532.0,1466.0],"row":31,"sum":180.0,"std":false},{"name":"大件 8.0","kg":40.0,"rates":[1756.0,1690.0],"row":32,"sum":200.0,"std":false},{"name":"超大件 1.0","kg":50.0,"rates":[2755.0,2689.0],"row":33,"sum":200.0,"std":false},{"name":"超大件 2.0","kg":50.0,"rates":[3573.0,3507.0],"row":34,"sum":220.0,"std":false},{"name":"超大件 3.0","kg":50.0,"rates":[4496.0,4430.0],"row":35,"sum":240.0,"std":false},{"name":"超大件 4a","kg":50.0,"rates":[5625.0,5559.0],"row":36,"sum":260.0,"std":false},{"name":"超大件 4b","kg":50.0,"rates":[13950.0,13884.0],"row":37,"sum":400.0,"std":false}],"DE_ENV":[["轻型信封",33,23,2.5,[[0.02,2.33],[0.04,2.37],[0.06,2.39],[0.08,2.52],[0.1,2.54]]],["标准信封",33,23,2.5,[[0.21,2.57],[0.46,2.68]]],["大号信封",33,23,4,[[0.96,3.04]]],["超大号信封",33,23,6,[[0.96,3.42]]]],"DE_PARCEL":[["小包裹",35,25,12,3.9,2.1,[0.15,0.4,0.9,1.4,1.9,3.9],[3.38,3.39,3.4,3.41,3.43,4.54],[3.59,3.6,3.61,3.63,3.65,4.83]],["标准包裹",45,34,26,11.9,7.96,[0.15,0.4,0.9,1.4,1.9,2.9,3.9,5.9,8.9,11.9],[3.39,3.42,3.44,3.93,3.95,4.55,5.09,5.22,6.03,6.65],[3.6,3.64,3.66,4.18,4.2,4.84,5.42,5.56,6.42,7.09]]]};
+const {SITES,COLOR_CODES,US,CA,EU,JP,DE_ENV,DE_PARCEL}=SOURCE;
+const MATRIX_SITES=['US','CA','UK','DE','FR','IT','ES','JP'];
+const EU_SITES=['UK','DE','FR','IT','ES','NL','SE','PL'];
+const EXCEPTIONS=['美妆','个护健康','商业、工业与科学用品','办公用品','食品','图书','亚马逊设备配件','厨房用品'];
+const LOW_PRICE={UK:[20,10],DE:[20,11],FR:[20,12],IT:[20,12],ES:[20,12],NL:[20,12],BE:[20,12],IE:[20,12],SE:[230,140],PL:[85,55]};
+const BOX_TIERS=[['小包裹 1',35,25,7,3.9],['小包裹 2',35,25,9,3.9],['小包裹 3',35,25,12,3.9],['中号包裹 1',40,30,6,11.9],['中号包裹 2',40,30,20,11.9],['大号包裹 1',45,34,10,11.9],['大号包裹 2',45,34,26,11.9]];
+const LOW_TIERS=[[33,23,2.5,20],[33,23,2.5,40],[33,23,2.5,60],[33,23,2.5,80],[33,23,2.5,100],[33,23,2.5,210],[33,23,2.5,460],[33,23,4,960],[33,23,6,960],[35,25,12,150],[35,25,12,400]];
+const LOW_NAMES=['轻型信封','轻型信封','轻型信封','轻型信封','轻型信封','标准信封','标准信封','大号信封','超大号信封','小包裹','小包裹'];
+const CONFIG={comm:.15,ads:.09,refund:.03,promo:0,storage:0,qty:1,pack:0,rackCost:0,unit:0,addTax:false,pcW:0,boxW:0,rackW:0,peak:false,route:'local',cep:false,surcharge2:true,lowFirst:true,isExceptionCat:false,sipp:false,hazmat:false,caDim:true,caLowPrice:true,usFuel:false,frozen:false,jpVat:'excel'};
+const CORK={site:'DE',family:'cork',mode:'de_official_2026',peak:true,isExceptionCat:true,qty:20,unit:1.2,rackCost:0,pack:1.5,addTax:true,pcW:22,boxW:40,L:20.5,W:20.5,H:9,price:21.99,autoBoxMeta:{dia:10,thick:1.7,margin:0.5,nx:2,ny:2}};
+const XJ={site:'DE',family:'excel',mode:'xls_auto',qty:1,costRmb:12.5,grossKg:.30,L:22,W:12,H:2,price:11.99};
+const PRESETS={cork20_2199:{...CORK,label:'软木 3 号 · 20 片 · €21.99'},cork20_1999:{...CORK,price:19.99,label:'软木 3 号 · 20 片 · €19.99'},cork18_1899:{...CORK,qty:18,L:30.5,W:20.5,H:5.6,price:18.99,autoBoxMeta:{dia:10,thick:1.7,margin:0.5,nx:3,ny:2},label:'软木 3 号 · 18 片平铺 · €18.99'},cork16_1599:{...CORK,qty:16,L:30.5,W:20.5,H:5.6,price:15.99,autoBoxMeta:{dia:10,thick:1.7,margin:0.5,nx:3,ny:2},label:'软木 3 号 · 16 片 · €15.99'},cork2_20:{...CORK,unit:1.75,pcW:28,L:20.9,W:20.9,H:9.5,autoBoxMeta:{dia:10.2,thick:1.8,margin:0.5,nx:2,ny:2},label:'软木 2 号 · 20 片 · €21.99'},wood12_1499:{...CORK,family:'wood',qty:12,L:29,W:20,H:2.5,pcW:33,boxW:24,unit:1.30,pack:1,price:14.99,autoBoxMeta:{dia:9.5,thick:0.5,margin:0.5,nx:3,ny:2},label:'竹木 9.5 cm · 12 片 · €14.99'},wood6_rack:{...CORK,family:'wood',qty:6,L:11.5,W:11.5,H:7,pcW:33,rackW:77,boxW:45,unit:1.30,rackCost:1.80,pack:1,price:12.99,label:'竹木 9.5 cm · 6 片含架 · €12.99'},excel_xjkk_de:{...XJ,label:'公司样板 · 儿童卡扣 DE'},excel_xjkk_uk:{...XJ,site:'UK',price:10.99,label:'公司样板 · 儿童卡扣 UK'},excel_lsd_us:{site:'US',family:'excel',mode:'us_2026',qty:1,costRmb:70.9,grossKg:.82,L:24,W:12,H:5,price:40.01,manualFba:5.6,label:'公司样板 · 电动螺丝刀 US'}};
+const warn=(code,message)=>({code,message});
+const invalid=(message,code='UNQUOTED')=>({fee:null,tier:'未报价',source:'',warnings:[warn(code,message)]});
+const money=n=>Math.round((n+Number.EPSILON)*100)/100;
+const floorMoney=n=>Math.floor((n+1e-9)*100)/100;
+const ceilStep=(n,step=0.01)=>{const v=Math.ceil((n-1e-10)/step)*step;return step===1?Math.round(v):money(v)};
+const le=(a,b)=>a<=b+1e-10;
+const fits=(s,l,w,h)=>le(s[0],l)&&le(s[1],w)&&le(s[2],h);
+const steps=(mass,first,step)=>Math.max(0,Math.ceil((mass-first)/step-1e-10));
+const quote=(fee,tier,source,trace,extra={})=>({fee:money(fee),tier,source,trace,warnings:[],...extra});
+const number=(x,name,min=0)=>{if((typeof x!=='number'&&typeof x!=='string')||String(x).trim()===''||!Number.isFinite(+x)||+x<min)throw Error(name+'缺失或不合法');return +x};
+const positive=(x,name)=>{const v=number(x,name);if(v===0)throw Error(name+'必须大于 0');return v};
+const units=(x,name)=>{const v=positive(x,name);if(!Number.isSafeInteger(v))throw Error(name+'必须为正整数');return v};
+const defined=x=>x!==undefined&&x!==null&&x!=='';
+function modeFor(site,family){return site==='MX'?'manual':site==='US'?'us_2026':site==='CA'?'ca_xls':site==='JP'?'jp_xls':site==='DE'&&['cork','wood'].includes(family)?'de_official_2026':'xls_auto'}
+function geometry(p){const [L,W,H]=['L','W','H'].map(k=>positive(p[k],k+' 边长 cm'));const dims=[L,W,H].sort((a,b)=>b-a);
+ const qtyRaw=(p.qty===undefined&&defined(p.costRmb))?1:p.qty;
+ const qty=units(qtyRaw,'套内数量');
+ const component=()=>{if(!defined(p.pcW))throw Error('单件实重缺失，请填写单件克重或切回实测毛重');return (qty*number(p.pcW,'单件重量')+number(p.boxW??0,'包材重量')+number(p.rackW??0,'配件重量'))/1000};
+ const grossKg=positive(defined(p.grossKg)?p.grossKg:component(),'毛重 kg');
+ const v=L*W*H,volM3=v/1e6,headVolKg=v/6000,dimKg=v/5000,headBillKg=Math.max(grossKg,headVolKg);
+ const [L_in,W_in,H_in]=[L,W,H].map(n=>n*.3937008),volLb=L_in*W_in*H_in/139,grossLb=grossKg*2.2046226;
+ const dimsInExact=dims.map(n=>n/2.54),volLbExact=dimsInExact[0]*dimsInExact[1]*dimsInExact[2]/139,volLbBulkyExact=dimsInExact[0]*Math.max(dimsInExact[1],2)*Math.max(dimsInExact[2],2)/139,grossLbExact=grossKg/0.45359237;
+ const girthCm=dims[0]+2*(dims[1]+dims[2]),girthInExact=girthCm/2.54;
+ return{dims,L,W,H,qty,volM3,headVolKg,grossKg,headBillKg,L_in,W_in,H_in,dimKg,volLb,grossLb,isDimHeavy:volLb>grossLb,girthPlusLen:girthCm*.3937008,girthCm,dimsInExact,volLbExact,volLbBulkyExact,grossLbExact,girthInExact}}
+function usFee(p,g){const small=p.price<10,high=p.price>50;const col=(p.mode==='us_2025'?0:3)+(small?0:high?2:1);
+ const a=g.grossLbExact,bStd=Math.max(a,g.volLbExact),bBulky=Math.max(a,g.volLbBulkyExact);
+ const fitIn=(l,w,h)=>fits(g.dims,l*2.54,w*2.54,h*2.54);
+ let row,bill=bStd,tier,bulkyFloor=false;const girth130=le(g.girthInExact,130);
+ if(fitIn(15,12,.75)&&le(a,1)){bill=a;row=16+Math.max(0,steps(a,0,.125)-1);tier='小号标准'}
+ else if(fitIn(18,14,8)&&le(bStd,20)){row=le(bStd,3)?24+Math.max(0,steps(bStd,0,.25)-1):36;tier='大号标准'}
+ else if(le(bBulky,50)&&girth130&&fitIn(37,28,20)){bill=bBulky;row=37;tier='小号大件';bulkyFloor=g.volLbBulkyExact>g.volLbExact}
+ else if(le(bBulky,50)&&girth130&&fitIn(59,33,33)){bill=bBulky;row=38;tier='大号大件';bulkyFloor=g.volLbBulkyExact>g.volLbExact}
+ else if(le(bBulky,50)){bill=bBulky;row=39;tier='超大件 0–50 lb';bulkyFloor=g.volLbBulkyExact>g.volLbExact}
+ else if(le(bBulky,70)){bill=bBulky;row=40;tier='超大件 50–70 lb';bulkyFloor=g.volLbBulkyExact>g.volLbExact}
+ else if(le(bBulky,150)){bill=bBulky;row=41;tier='超大件 70–150 lb';bulkyFloor=g.volLbBulkyExact>g.volLbExact}
+ else if(!le(a,150)){row=42;bill=a;tier='超大件 >150 lb'}
+ else return invalid('体积重超过 150 lb、实重未超过；>150 lb 档仅按实重，原表无法确定此组合，请用 Fee Preview。');
+ const [base,inc]=US[row][col];const first={36:3,37:1,38:1,39:1,40:51,41:71,42:151}[row];const n=inc?steps(bill,first,row===36?.25:1):0;
+ const rawFee=base+n*inc,fuelOn=p.mode==='us_2026'&&!!p.usFuel,finalFee=fuelOn?rawFee*1.035:rawFee;
+ const res=quote(finalFee,tier,'美国!'+('CDEFGH'[col])+row,`${small?'<$10 低价列':high?'>$50 列':'$10–50 列'}；${row<=23||row===42?'实重':'实重与体积重取大'}${bulkyFloor?'（大件宽高≥2in下限）':''} ${bill.toFixed(4)} lb；${base} + ${n} × ${inc}${fuelOn?' × 1.035(3.5%燃油)':''}`,{billWeight:bill,billUnit:'lb'});
+ if(p.mode==='us_2026'&&!fuelOn)res.warnings.push(warn('US_FUEL_NOTE','当前为美站 XLS 基础费（未加 2026-04-17 起 3.5% 燃油附加费）；如需现行口径请勾选燃油附加费开关。'));
+ if(small)res.warnings.push(warn('US_LOW_COLUMN','已取 <$10 原表列。表下注释称省 $0.86，各档实际价差不同，不另扣。'));
+ if(row>=39&&row<=41&&(g.dims[0]>96*2.54||!girth130))res.warnings.push(warn('US_XL','达到特大号标记；原表未单列其额外费用，请核对后台。'));return res}
+function caFee(p,g){const t=p.peak?1:0,kg=g.grossKg,bill=p.caDim?Math.max(kg,g.dimKg):kg;const env=fits(g.dims,38,27,2)&&le(bill,.5);let row,n=0,inc=0,tier;
+ if(env){tier='信封';row=39+Math.max(0,steps(bill,0,.1)-1)}
+ else if(fits(g.dims,45,35,20)&&le(bill,9)){tier='标准尺寸';if(le(bill,1.5))row=44+Math.max(0,steps(bill,0,.1)-1);else{row=59;n=steps(bill,1.5,.1);inc=CA[61][t]}}
+ else {const [l,w]=g.dims;const girth=g.girthCm;if(le(bill,32)&&le(l,152)&&le(w,76)&&le(girth,330)){row=62;tier='小号大件'}else if(le(bill,68)&&le(l,270)&&le(girth,330)){row=64;tier='中号大件'}else if(le(bill,68)&&le(l,270)&&le(girth,419)){row=66;tier='大号大件'}else{row=68;tier='特殊大件'}n=steps(bill,.5,.5);inc=CA[row+1][t]}
+ const base=CA[row][t];let fee=base+n*inc;const lowDisc=!!p.caLowPrice&&p.price<14;if(lowDisc)fee=Math.max(0,fee-0.80);const haz=!!p.hazmat;if(haz)fee+=0.11;
+ const res=quote(fee,tier,'加拿大!'+(t?'D':'C')+row,`实重 ${kg.toFixed(3)} kg；÷5000 体积重 ${g.dimKg.toFixed(3)} kg；${p.caDim?'两者取大':'仅实重'} ${bill.toFixed(3)} kg；${base} + ${n} × ${inc}${lowDisc?' − CA$0.80(<$14低价)':''}${haz?' + CA$0.11(危险品)':''}`,{billWeight:bill,billUnit:'kg'});
+ if(row===68)res.warnings.push(warn('CA_HANDLING','原表另提特殊处理费但未列金额，此处仅为配送费。'));return res}
+function jpFee(p,g){const sum=g.dims.reduce((a,b)=>a+b,0),kg=g.grossKg;const band=JP.find(j=>j.dims?fits(g.dims,...j.dims)&&le(kg,j.kg):(!j.std||fits(g.dims,45,35,20))&&le(sum,j.sum)&&le(kg,j.kg));if(!band)return invalid('超出 JP 费表（三边和 400 cm / 50 kg）；请改用手填。');
+ const frozenRow=band.row<=27?band.row+28:null;
+ if(p.frozen&&!frozenRow)return invalid('日本冷冻食品仅支持原表 R44–R55 的 12 档（三边和 ≤100 cm 且实重 ≤10 kg，最大至大件 3.0）；当前尺重不可用冷冻 FBA。','JP_FROZEN_INELIGIBLE');
+ const low=p.price<=1000,fee=band.rates[low?1:0],cold=p.frozen?375:0,srcRow=p.frozen?frozenRow:band.row;
+ return quote(fee+cold,band.name,'JP!'+(low?'G':'F')+srcRow,`三边和 ${sum.toFixed(2)} cm；实重 ${kg.toFixed(3)} kg；${low?'≤':'>'} ¥1,000；${fee}${p.frozen?' + 冷冻附加 375':''} 日元（含 10% 消费税）`,{billWeight:kg,billUnit:'kg'})}
+function lowEligible(p,g){return !!LOW_PRICE[p.site]&&le(p.price,LOW_PRICE[p.site][p.isExceptionCat?1:0])&&fits(g.dims,35,25,12)&&le(g.grossKg,.4)}
+function lowFee(p,g){if(p.route==='efn'&&p.site==='UK')return invalid('英国不适用欧洲配送网络（EFN），请改选「本地 / Pan-EU」或「英欧远程」。','UK_NO_EFN');
+ const i=LOW_TIERS.findIndex(([l,w,h,grams])=>fits(g.dims,l,w,h)&&le(g.grossKg*1000,grams));if(i<0)return invalid('未找到对应低价阶梯。');
+ const local=p.route==='local',de=p.cep?'CEP':'DE';const map=local?{UK:3,CEP:4,DE:5,FR:6,IT:7,ES:8,NL:9,SE:10,PL:11}:{CEP:3,DE:4,FR:3,IT:3,ES:3,NL:5,SE:6,PL:7};const col=map[p.site==='DE'?de:p.site];if(!col)return invalid('低价表无所选目的站报价。');const row=(local?196:217)+i;const base=EU[row][col-1];return quote(base,`低价 · ${LOW_NAMES[i]}`,'欧洲!'+String.fromCharCode(65+col)+row,`${local?'本地/Pan-EU':'EFN'}；实重 ${(g.grossKg*1000).toFixed(1)} g ≤ ${LOW_TIERS[i][3]} g；基础费 ${base}`,{lowPrice:true})}
+const upperWarn=()=>warn('EU_XLS_SCOPE','当前使用公司 XLS 上半部指定类目每 100g 续重表（无普通信封且不含 11/2 起 2% 附加费）；德国普通标准品建议对比 de_official_2026 或后台 Fee Preview。');
+const lowXlsWarn=()=>warn('EU_XLS_HISTORICAL','当前为公司 XLS 历史低价表（不含 2026-11-02 起 2% 附加费；如需德国现行口径请切 de_official_2026）。');
+function xlsEurope(p,g){if(!['local','efn','remote'].includes(p.route))return invalid('未知欧洲配送路线。');const id=p.site,eligible=lowEligible(p,g);let f;
+ if(eligible&&p.route!=='remote'){f=lowFee(p,g);if(f.fee===null)return f;f.warnings.push(lowXlsWarn())}
+ else {const i=BOX_TIERS.findIndex(([_,l,w,h,kg],j)=>fits(g.dims,l,w,h)&&(j===6?g.grossKg<kg:le(g.grossKg,kg)));if(i<0)return invalid('包裹超出 XLS 指定类目尺寸或实重上限，请查后台。');let start,col,vertical=false;const out=()=>({...invalid('该站点 / 路线 / 季节在公司 XLS 无对应报价，请选实际适用费卡或手填。'),warnings:[upperWarn(),warn('MISSING_RATE','原表无所选路线及季节组合；未借用别站或非旺季价格。')]});
+ const remote=p.route==='remote',local=p.route==='local';if(p.peak){vertical=true;start=local?77:97;col=local?({UK:2,DE:p.cep?3:4})[id]:remote?({UK:5,DE:4,FR:4,IT:4,ES:4})[id]:({DE:p.cep?2:3,FR:2,IT:2,ES:2})[id]}
+ else if(remote){start=65;col=({UK:1,DE:3,FR:3,IT:3,ES:3,NL:5,SE:7})[id]}
+ else if(['NL','PL','SE'].includes(id)){start=local?34:54;col=({NL:1,PL:3,SE:7})[id]}
+ else if(local){start=25;col=({UK:1,DE:p.cep?3:5,FR:7,IT:9,ES:11})[id]}
+ else{start=45;col=({DE:p.cep?1:3,FR:5,IT:7,ES:9})[id]}
+ if(col===undefined)return out();const row=start+i*(vertical?2:1);const base=EU[row][col-1],inc=vertical?EU[row+1][col-1]:EU[row][col];const n=steps(g.grossKg*1000,100,100);f=quote(base+n*inc,BOX_TIERS[i][0],'欧洲!'+String.fromCharCode(65+col)+row,`实重 ${(g.grossKg*1000).toFixed(1)} g；${base} + ${n} × ${inc}`,{lowPrice:false});f.warnings.push(upperWarn());if(eligible&&remote)f.warnings.push(warn('REMOTE_LOW','表 3 无该目的站专用低价远程列，仅展示远程包裹费；未套用本地低价。'));
+ if(p.sipp){const c=({UK:1,DE:2,FR:3,IT:4,ES:5})[id];if(local&&c){const d=EU[126+i][c-1];f.fee=money(f.fee-d);f.trace+=`；SIPP −${d}（R${126+i}）`}else f.warnings.push(warn('SIPP_NA','原表无所选站点/线路的 SIPP 折扣，未扣减。'))}}
+ if(p.sipp&&f.lowPrice)f.warnings.push(warn('LOW_NO_SIPP','低价商品不叠加 SIPP 折扣。'));if(p.hazmat){const add=id==='SE'?1:id==='PL'?.4:.1;f.fee=money(f.fee+add);f.trace+=`；锂电/危险品 +${add}`}return f}
+function deOfficial(p,g){if(p.route!=='local')return invalid('德国标准费卡限本地/中欧计划；跨境请改用 XLS 或后台报价。');let res;if(p.lowFirst&&lowEligible(p,g))res=lowFee(p,g);else {for(const [name,l,w,h,tiers] of DE_ENV){if(!fits(g.dims,l,w,h))continue;const t=tiers.find(x=>le(g.grossKg,x[0]));if(t){res=quote(t[1],name,'v1 · DE_ENV',`按实重 ${g.grossKg.toFixed(3)} kg ≤ ${t[0]} kg`);break}}
+ if(!res){for(const [name,l,w,h,wm,vm,limits,off,pk] of DE_PARCEL){if(!fits(g.dims,l,w,h)||!le(g.grossKg,wm)||!le(g.dimKg,vm))continue;const b=Math.max(g.grossKg,g.dimKg),i=limits.findIndex(lim=>le(b,lim));if(i>=0){res=quote((p.peak?pk:off)[i],name,'v1 · DE_PARCEL',`实重 ${g.grossKg.toFixed(3)} / ÷5000 体积重 ${g.dimKg.toFixed(3)} kg，取大 ${b.toFixed(3)} kg ≤ ${limits[i]} kg`);break}}}
+ if(!res)return invalid('超出 v1 德国标准信封/包裹卡。请按 Fee Preview 手填。');if(p.cep){res.fee=money(res.fee-.26);res.trace+='；CEP −€0.26'}}
+ const base=res.fee;res.fee=money(base*(p.surcharge2?1.02:1));res.trace+=`；€${base.toFixed(2)} × ${p.surcharge2?'1.02':'1.00'}`;if(p.hazmat){res.fee=money(res.fee+.10);res.trace+='；危险品 +€0.10（另加）'}return res}
+function fbaFee(p,g){if(p.mode==='manual')return defined(p.manualFba)?quote(number(p.manualFba,'手填尾程'),'手填','用户报价','按输入金额，不再叠加附加费。'):invalid('请填写本币尾程费；空白不代表免费。','MISSING_MANUAL');if(p.site==='US'&&['us_2026','us_2025'].includes(p.mode))return usFee(p,g);if(p.site==='CA'&&p.mode==='ca_xls')return caFee(p,g);if(p.site==='JP'&&p.mode==='jp_xls')return jpFee(p,g);if(p.site==='DE'&&p.mode==='de_official_2026')return deOfficial(p,g);if(EU_SITES.includes(p.site)&&p.mode==='xls_auto')return xlsEurope(p,g);return invalid('所选费卡不适用于此站点。','MODE_SITE')}
+function priceIntervals(p,g){const step=p.site==='JP'?1:0.01;
+ if(p.mode==='manual')return[[step,Infinity]];
+ if(p.site==='US'&&['us_2026','us_2025'].includes(p.mode))return[[0.01,9.99],[10.00,50.00],[50.01,Infinity]];
+ if(p.site==='CA'&&p.mode==='ca_xls'&&p.caLowPrice)return[[0.01,13.99],[14.00,Infinity]];
+ if(p.site==='JP'&&p.mode==='jp_xls')return[[1,1000],[1001,Infinity]];
+ if((p.mode==='xls_auto'||(p.site==='DE'&&p.mode==='de_official_2026'&&p.lowFirst))&&LOW_PRICE[p.site]&&fits(g.dims,35,25,12)&&le(g.grossKg,.4)){const cap=LOW_PRICE[p.site][p.isExceptionCat?1:0];return[[0.01,cap],[money(cap+0.01),Infinity]]}
+ return[[step,Infinity]]}
+function solveTarget(p,g,Hc,P,k,margin,includeHead,curQ){const denom=k-margin;if(denom<=1e-12)return null;const step=p.site==='JP'?1:0.01,fixed=Hc+(includeHead?P:0);
+ for(const [lo,hi] of priceIntervals(p,g)){const fProbe=fbaFee({...p,price:lo},g);if(fProbe.fee===null)continue;
+  let raw=(fixed+fProbe.fee)/denom,exec=Math.max(ceilStep(raw,step),lo);
+  if(exec>hi+1e-12)continue;
+  let fCheck=fbaFee({...p,price:exec},g);if(fCheck.fee===null)continue;
+  if(Math.abs(fCheck.fee-fProbe.fee)>1e-9){raw=(fixed+fCheck.fee)/denom;exec=Math.max(ceilStep(raw,step),lo);if(exec>hi+1e-12)continue;fCheck=fbaFee({...p,price:exec},g);if(fCheck.fee===null)continue}
+  for(let iter=0;iter<5;iter++){const ach=(exec*k-fCheck.fee-fixed)/exec;if(ach>=margin-1e-12)break;exec=step===1?Math.round(exec+1):money(exec+step);if(exec>hi+1e-12){exec=null;break}fCheck=fbaFee({...p,price:exec},g);if(fCheck.fee===null){exec=null;break}}
+  if(exec===null||exec>hi+1e-12)continue;
+  raw=(fixed+fCheck.fee)/denom;
+  return{raw,exec,fee:fCheck.fee,tierChanged:curQ!==null&&Math.abs(fCheck.fee-curQ)>1e-9}}
+ return null}
+function compute(input={}){const blank={ok:false,site:input.site,Q:null,R:null,S:null,T:null,U:null,R_exec:null,S_exec:null,T_exec:null,U_exec:null,U_fee:null,U_tierChanged:false,V:null,Vfx:null,W:null,X:null,Y:null,Z:null,cap15:null,cap15pc:null,cap15_exec:null,cap15pc_exec:null,headRmb:null,shipping:null,fba:null,warnings:[]};const warnings=[];try{const p={...CONFIG,...input},s=SITES[p.site];if(!s)throw Error('未知站点');p.mode=p.mode??modeFor(p.site,p.family);const fx=positive(p.fx===undefined?s.fx:p.fx,'汇率'),headRate=number(p.headRate===undefined?s.head:p.headRate,'头程单价');let vat=p.vat===undefined?(p.site==='JP'&&p.jpVat==='inclusive'?10/110:s.vat):number(p.vat,'VAT');if(vat>1)throw Error('VAT 应为 0–1 小数');if(s.refFx)warnings.push(warn('FX_CURRENCY_MISMATCH',`公司汇率 ${s.fx} 采用欧元口径，FBA 按 ${s.currency}。当前换算 ${fx} RMB/${s.currency}；参考 ${s.refFx} 仅供试算，请核实。`));if(p.site==='JP')warnings.push(warn('JP_VAT',`原表按售价 ×10%，价内拆税为 10/110。当前扣 ${(vat*100).toFixed(4)}%；JP 配送费已含消费税。`));if(['NL','SE','PL'].includes(p.site))warnings.push(warn('HEAD_ASSUMPTION','原表头程仅列 9 站；此站默认按 ¥12/kg 扩展，可手改。'));
+ const rates=['comm','ads','refund','promo','storage'].map(k=>{const v=number(p[k],k);if(v>1)throw Error(k+' 应为 0–1 小数');return v});const k=1-vat-rates.reduce((a,b)=>a+b,0);const O=p.price=number(p.price,'当地售价');const shipping=geometry(p),qty=shipping.qty,direct=defined(p.costRmb),tax=p.addTax?1.13:1,pack=number(p.pack??0,'包材成本'),rackCost=number(p.rackCost??0,'配件采购价');if(!direct&&!defined(p.unit))throw Error('单件采购价缺失，请填写单价或切回整套货本');const costRmb=direct?number(p.costRmb,'整套货本'):(qty*number(p.unit,'单件采购价')+rackCost+pack)*tax;const headRmb=shipping.headBillKg*headRate,P=headRmb/fx,Hc=costRmb/fx;const fba=fbaFee(p,shipping);warnings.push(...fba.warnings);const Q=fba.fee;const out={...blank,site:p.site,mode:p.mode,O,fx,vat,headRate,k,shipping,costRmb,headRmb,P,Hc,Q,fba,warnings,X:O>0?P/O:null,Z:O>0?Hc/O:null};if(Q===null)return out;
+ const total=Hc+P+Q,Vfx=O*k-total,cap15=(O*(k-.15)-Q)*fx-headRmb,cap15pc=direct?cap15/qty:(cap15/tax-pack-rackCost)/qty;
+ const sR=solveTarget(p,shipping,Hc,P,k,0,false,Q),sS=solveTarget(p,shipping,Hc,P,k,0,true,Q),sT=solveTarget(p,shipping,Hc,P,k,.10,true,Q),sU=solveTarget(p,shipping,Hc,P,k,.15,true,Q);
+ if(O===0)warnings.push(warn('ZERO_PRICE','售价为 0：利润率与费用占比无意义，下方保留绝对亏损额与反推参考价。'));
+ if(!(k-.15>1e-12))warnings.push(warn('TARGET_DENOM','费率扣减后不足以覆盖相应目标；无有效分母的反推价不显示。'));
+ if(sU&&sU.tierChanged)warnings.push(warn('TARGET_TIER_JUMP',`反推 15% 立项价已跨尾程门槛：当前尾程 ${Q.toFixed(2)}，反推后实际尾程为 ${sU.fee.toFixed(2)}，已按新尾程重算为 ${sU.exec.toFixed(2)}。`));
+ return{...out,ok:true,R:sR?sR.raw:null,S:sS?sS.raw:null,T:sT?sT.raw:null,U:sU?sU.raw:null,R_exec:sR?sR.exec:null,S_exec:sS?sS.exec:null,T_exec:sT?sT.exec:null,U_exec:sU?sU.exec:null,U_fee:sU?sU.fee:null,U_tierChanged:!!(sU&&sU.tierChanged),Vfx,V:Vfx*fx,W:O>0?Vfx/O:null,Y:O>0?Q/O:null,cap15,cap15pc,cap15_exec:floorMoney(cap15),cap15pc_exec:floorMoney(cap15pc)}}
+ catch(e){return{...blank,warnings:[...warnings,warn('INVALID_INPUT',e.message)]}}}
+function targetSiteParams(base,site){const same=site===base.site;if(same)return{...base};
+ const p={...base,site};for(const key of ['fx','headRate','vat','mode','manualFba','route','cep','sipp','surcharge2','lowFirst','jpVat','usFuel','caDim','caLowPrice','frozen','peak'])delete p[key];
+ p.mode=modeFor(site,base.family);p.peak=site==='DE'&&['cork','wood'].includes(base.family);p.caDim=true;p.caLowPrice=true;p.usFuel=false;p.frozen=false;p.jpVat='excel';p.route='local';p.cep=false;p.surcharge2=true;p.lowFirst=true;return p}
+function computeMultiSite(baseParams,sitePricesMap={}){const result={},base=baseParams||{},origin=SITES[base.site];for(const site of MATRIX_SITES){const same=site===base.site,hasOvr=Object.prototype.hasOwnProperty.call(sitePricesMap,site);
+ if(same&&!hasOvr){result[site]=compute(base);continue}
+ const p=targetSiteParams(base,site);
+ const convert=()=>{const fx=base.fx===undefined?origin?.fx:base.fx;return defined(base.price)&&Number.isFinite(+base.price)&&+base.price>=0&&defined(fx)&&Number.isFinite(+fx)&&+fx>0?money(+base.price*fx/SITES[site].fx):null};
+ p.price=hasOvr?sitePricesMap[site]:convert();result[site]=compute(p)}return result}
+function generateCodes(initials,code,attribute){const prefix=String(initials??'').trim().toUpperCase(),seq=String(code??'').trim(),rawAttr=String(attribute??'').trim().toUpperCase();if(!/^[A-Z]+$/.test(prefix)||!/^\d{1,3}$/.test(seq)||!/^[-A-Z0-9]+$/.test(rawAttr))throw Error('请输入拼音首字母、1–3 位数字和属性代码（字母、数字或连字符）。');const attr=/^\d+(PCS|PACK|SET|KG|G|CM|MM|ML|L)([-A-Z0-9]*)$/i.test(rawAttr)?'-'+rawAttr:rawAttr;const spu=prefix+seq.padStart(3,'0');return{spu,sku:spu+attr}}
+function deepFreeze(obj){if(obj&&typeof obj==='object'&&!Object.isFrozen(obj)){Object.freeze(obj);Object.values(obj).forEach(deepFreeze)}return obj}
+root.CALC_ENGINE=deepFreeze({version:'2.1',SITES,COLOR_CODES,SOURCE,PRESETS,DEFAULTS:CONFIG,MATRIX_SITES,EU_SITES,LOW_PRICE,EXCEPTIONS,BOX_TIERS,LOW_TIERS,modeFor,targetSiteParams,geometry,compute,computeMultiSite,generateCodes});
+})(typeof window==='undefined'?globalThis:window);
+</script>
+<script id="app-ui">
+function initApp(){
+  'use strict';
+  const E = window.CALC_ENGINE;
+  const $ = id => document.getElementById(id);
+  const make = (tag, cls, txt) => {
+    const n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (txt !== undefined) n.textContent = txt;
+    return n;
+  };
+
+  // ===== Theme Switcher (Light / Dark / Auto) =====
+  function applyTheme(mode){
+    const root = document.documentElement;
+    if (mode === 'light' || mode === 'dark') root.setAttribute('data-theme', mode);
+    else root.removeAttribute('data-theme');
+    document.querySelectorAll('#themeSeg button').forEach(b => b.classList.toggle('active', b.dataset.themeVal === mode));
+    try { localStorage.setItem('amz_calc_v2_theme', mode); } catch {}
+  }
+  let savedTheme = 'auto';
+  try { savedTheme = localStorage.getItem('amz_calc_v2_theme') || 'auto'; } catch {}
+  applyTheme(savedTheme);
+  document.querySelectorAll('#themeSeg button').forEach(btn => {
+    btn.addEventListener('click', () => applyTheme(btn.dataset.themeVal));
+  });
+
+  // ===== Right Workspace Tabs =====
+  let activeTab = 'overview';
+  function setTab(tab){
+    activeTab = tab;
+    document.querySelectorAll('#rightTabSeg button').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+    ['overview', 'matrix', 'compare', 'sku'].forEach(t => { $('tab-' + t).hidden = t !== tab; });
+  }
+  document.querySelectorAll('#rightTabSeg button').forEach(btn => {
+    btn.addEventListener('click', () => setTab(btn.dataset.tab));
+  });
+
+  // ===== State & Field Registry =====
+  const fields = {}, wraps = {}, priceOverrides = {}, matrixRows = {};
+  const savedScenarios = [];
+  let currentSite = 'DE', family = 'cork', costMode = 'parts', massMode = 'parts';
+  let lastResult = null, lastParams = null, lastValidRmbPrice = null;
+
+  const setSelectOptions = (el, pairs) => {
+    el.replaceChildren(...pairs.map(([value, text]) => new Option(text, value)));
+  };
+
+  function addField(parentId, id, title, type = 'number', opts = [], extraCls = ''){
+    const wrap = make('label', ('field ' + extraCls).trim());
+    const cap = make('span', '', title);
+    const el = make(type === 'select' ? 'select' : 'input');
+    el.id = id;
+    if (type === 'select') setSelectOptions(el, opts);
+    else {
+      el.type = type;
+      if (type === 'number') { el.step = 'any'; el.min = '0'; }
+    }
+    wrap.append(cap, el);
+    $(parentId).append(wrap);
+    fields[id] = el;
+    wraps[id] = wrap;
+    return el;
+  }
+
+  function addSwitch(parentId, id, title){
+    const row = make('label', 'switch-row');
+    const txt = make('span', '', title);
+    const sw = make('span', 'switch');
+    const inp = make('input');
+    inp.type = 'checkbox';
+    inp.id = id;
+    const slider = make('span', 'slider');
+    sw.append(inp, slider);
+    row.append(txt, sw);
+    $(parentId).append(row);
+    fields[id] = inp;
+    wraps[id] = row;
+    return inp;
+  }
+
+  // ===== 12-Site Dock =====
+  const SITE_GROUPS = [
+    ['北美', ['US', 'CA', 'MX']],
+    ['欧洲', ['UK', 'DE', 'FR', 'IT', 'ES', 'NL', 'SE', 'PL']],
+    ['亚洲', ['JP']]
+  ];
+  const siteBtns = {};
+  for (const [gName, list] of SITE_GROUPS){
+    const grp = make('div', 'site-group');
+    grp.append(make('span', 'group-tag', gName));
+    for (const s of list){
+      const btn = make('button', 'site-chip', `${s} ${E.SITES[s].symbol}`);
+      btn.type = 'button';
+      btn.dataset.site = s;
+      btn.addEventListener('click', () => onSiteChange(s));
+      grp.append(btn);
+      siteBtns[s] = btn;
+    }
+    $('siteDock').append(grp);
+  }
+
+  // ===== Card 1: Sales & Rates =====
+  fields.price = $('price');
+  wraps.price = $('price').closest('.hero-input-box');
+  for (const [id, title] of [['fx', '汇率 (1外币=¥)'], ['headRate', '头程单价 ¥/kg']]) addField('sales', id, title);
+  addField('sales', 'jpVat', '日本 VAT 口径', 'select', [
+    ['excel', '原表：售价 ×10%'], ['inclusive', '价内拆税：10/110']
+  ], 'span2');
+  for (const [id, title] of [
+    ['comm', '佣金 %'], ['ads', '广告 %'], ['refund', '退款 %'], ['promo', '促销 %'], ['storage', '仓储 %']
+  ]) addField('salesRates', id, title);
+
+  // ===== Card 2: Cost & Dimensions =====
+  addField('costGrid', 'costRmb', '整套货本（直接输入 ¥）', 'number', [], 'span3');
+  addField('costGrid', 'qty', '套内件数', 'number');
+  addField('costGrid', 'unit', '采购 ¥/件', 'number');
+  addField('costGrid', 'rackCost', '配件采购 ¥/套', 'number');
+  addField('costGrid', 'pack', '包材 ¥/套', 'number');
+  addField('costGrid', 'costOutDisplay', '含票货本 F（自动）', 'text', [], 'span2');
+  fields.costOutDisplay.readOnly = true;
+  addSwitch('costSwitchWrap', 'addTax', '组件报价未含票，合计加 13% 专票（×1.13）');
+
+  addField('massGrid', 'grossKg', '实测整套毛重 kg', 'number', [], 'span2');
+  addField('massGrid', 'pcW', '单件实重 g', 'number');
+  addField('massGrid', 'rackW', '配件实重 g/套', 'number');
+  addField('massGrid', 'boxW', '包材实重 g/套', 'number');
+  addField('massGrid', 'grossAutoDisplay', '推算毛重 M（自动）', 'text', [], 'span3');
+  fields.grossAutoDisplay.readOnly = true;
+
+  for (const [id, t] of [['L', '长 cm'], ['W', '宽 cm'], ['H', '高 cm']]) addField('dimsGrid', id, t);
+
+  // ===== Card 3: FBA Mode & Options =====
+  const MODES = {
+    xls_auto: '公司 XLS · 自动低价 / 续重',
+    de_official_2026: '德国 2026-11-02 官方标准费卡',
+    us_2026: '美国非旺季 · 2026-01-15 起',
+    us_2025: '美国非旺季 · 2025',
+    ca_xls: '加拿大 XLS 标准',
+    jp_xls: '日本 XLS 标准',
+    manual: '手动填写尾程'
+  };
+  addField('cards', 'mode', '尾程费卡模式', 'select', [], 'span2');
+  addField('cards', 'route', '欧洲配送线路', 'select', [
+    ['local', '本地 / Pan-EU'], ['efn', '欧洲配送网络 EFN'], ['remote', '英欧远程（按目的站）']
+  ], 'span2');
+  addField('cards', 'manualFba', '手动尾程费（当地币/套）', 'number', [], 'span2');
+  addSwitch('cardSwitches', 'peak', '旺季档（XLS：10/15–1/14；德国标准卡按其旺季档）');
+  addSwitch('cardSwitches', 'cep', '德国库存参加中欧计划 CEP（DE 费卡适用）');
+  addSwitch('cardSwitches', 'surcharge2', '德国 2026-11-02 附加 2% 燃油费（×1.02）');
+  addSwitch('cardSwitches', 'lowFirst', '符合资格优先走德国低价费表');
+  addSwitch('cardSwitches', 'isExceptionCat', '属低价扩围例外类目（如厨房/美妆/个护/办公等 8 类）');
+  addSwitch('cardSwitches', 'sipp', '申请 SIPP 自有包装折扣（仅 XLS 标准包裹）');
+  addSwitch('cardSwitches', 'usFuel', '美国 2026-04-17 起 3.5% 燃油附加费（×1.035）');
+  addSwitch('cardSwitches', 'caLowPrice', '加拿大低价优惠（售价 < CA$14 减 CA$0.80）');
+  addSwitch('cardSwitches', 'hazmat', '含锂电池或危险品附加费（欧 +0.10 / 加 +CA$0.11）');
+  addSwitch('cardSwitches', 'caDim', '加拿大信封/标准/大件按实重与 ÷5000 体积重取大');
+  addSwitch('cardSwitches', 'frozen', '日本冷冻食品附加费（+¥375，仅 R44–R55 12 档）');
+
+  // ===== Tab 4: SKU / SPU Naming & 27 Color Swatches =====
+  addField('naming', 'initials', '中文名拼音首字母', 'text');
+  addField('naming', 'sequence', '三位数字代码', 'text');
+  addField('naming', 'attr', '属性代码（置色码前）', 'text');
+  addField('naming', 'color', '颜色缩写（27色）', 'select', [
+    ['', '不加颜色'],
+    ...Object.entries(E.COLOR_CODES).map(([c, info]) => [c, `${info.zh} · ${info.en} (${c})`])
+  ], 'span3');
+  fields.initials.value = 'XJKK';
+  fields.sequence.value = '001';
+  fields.attr.value = '01';
+  fields.color.value = 'BK';
+
+  const SWATCH_PALETTE = {
+    WH:'#ffffff', BK:'#18181b', RD:'#ef4444', BU:'#3b82f6', GN:'#22c55e', YE:'#eab308',
+    OG:'#f97316', PU:'#a855f7', PK:'#ec4899', GY:'#9ca3af', BN:'#92400e',
+    GD:'linear-gradient(135deg,#fde047,#ca8a04)', SV:'linear-gradient(135deg,#f3f4f6,#94a3b8)',
+    TP:'repeating-conic-gradient(#cbd5e1 0% 25%,#ffffff 0% 50%) 50%/8px 8px',
+    NV:'#1e3a8a', KH:'#c3b091', BE:'#e7dcc8', MT:'#6ee7b7', BG:'#7f1d1d',
+    RG:'linear-gradient(135deg,#fbcfe8,#d97757)',
+    MC:'conic-gradient(#ef4444,#f59e0b,#10b981,#3b82f6,#a855f7,#ef4444)',
+    IV:'#faf6ee', DB:'#172554', LB:'#7dd3fc', DR:'#991b1b', NGY:'#7c848c',
+    MX:'conic-gradient(#334155,#94a3b8,#f59e0b,#0ea5e9,#334155)'
+  };
+  const swatchBtns = {};
+  for (const [code, info] of Object.entries(E.COLOR_CODES)){
+    const btn = make('button', 'swatch-chip');
+    btn.type = 'button';
+    const dot = make('span', 'swatch-dot');
+    dot.style.background = SWATCH_PALETTE[code] || '#cbd5e1';
+    const name = make('span', '', info.zh.split('（')[0].split('/')[0].trim());
+    const tag = make('span', 'swatch-code', code);
+    btn.append(dot, name, tag);
+    btn.addEventListener('click', () => {
+      fields.color.value = fields.color.value === code ? '' : code;
+      updateNaming();
+    });
+    $('swatchGrid').append(btn);
+    swatchBtns[code] = btn;
+  }
+
+  function updateNaming(){
+    Object.entries(swatchBtns).forEach(([c, b]) => b.classList.toggle('active', fields.color.value === c));
+    try {
+      const n = E.generateCodes(fields.initials.value, fields.sequence.value, fields.attr.value + fields.color.value);
+      $('spuText').textContent = n.spu;
+      $('skuText').textContent = n.sku;
+      $('skuErr').textContent = '';
+    } catch (err) {
+      $('spuText').textContent = '—';
+      $('skuText').textContent = '—';
+      $('skuErr').textContent = err.message;
+    }
+  }
+
+  // ===== Mode & Segmented Helpers =====
+  const rateFields = ['comm', 'ads', 'refund', 'promo', 'storage'];
+  function setSegActive(segId, val){
+    document.querySelectorAll(`#${segId} button`).forEach(b => b.classList.toggle('active', b.dataset.val === val));
+  }
+  function setModes(site, target){
+    const items = site === 'DE' ? ['xls_auto', 'de_official_2026']
+      : site === 'US' ? ['us_2026', 'us_2025']
+      : site === 'MX' ? [] : [E.modeFor(site, family)];
+    setSelectOptions(fields.mode, [...items, 'manual'].map(k => [k, MODES[k]]));
+    fields.mode.value = target || E.modeFor(site, family);
+  }
+  function setVisible(id, on){
+    if (wraps[id]) wraps[id].hidden = !on;
+  }
+
+  // ===== AutoBox Geometry Helper (UI-only convenience) =====
+  function syncAutoBox(){
+    const on = $('autoBox').checked;
+    $('autoBoxPanel').hidden = !on;
+    ['L', 'W', 'H'].forEach(k => { fields[k].readOnly = on; });
+    if (!on) return;
+    const rawQ = $('boxQty').valueAsNumber;
+    if (!Number.isSafeInteger(rawQ) || rawQ < 1){
+      fields.L.value = ''; fields.W.value = ''; fields.H.value = '';
+      $('layersNote').textContent = '⚠️ 请填写排箱圆片数（正整数），已清空箱规等待输入。';
+      return;
+    }
+    const q = rawQ;
+    const nx = Math.max(1, Math.round($('nx').valueAsNumber || 1));
+    const ny = Math.max(1, Math.round($('ny').valueAsNumber || 1));
+    const dia = Math.max(0.1, $('dia').valueAsNumber || 10);
+    const thick = Math.max(0.05, $('thick').valueAsNumber || 1.7);
+    const margin = Math.max(0, $('margin').valueAsNumber || 0);
+    const layers = Math.ceil(q / (nx * ny));
+    fields.L.value = (nx * dia + margin).toFixed(1);
+    fields.W.value = (ny * dia + margin).toFixed(1);
+    fields.H.value = (layers * thick + margin).toFixed(1);
+    const mismatch = costMode === 'parts' && fields.qty.value !== '' && Number(fields.qty.value) !== q;
+    $('layersNote').textContent = `每层 ${nx}×${ny}=${nx * ny} 片 · 共 ${layers} 层 → ${fields.L.value} × ${fields.W.value} × ${fields.H.value} cm${mismatch ? `（⚠️ 排箱 ${q} 片与套内件数 ${fields.qty.value} 不一致）` : ''}`;
+  }
+
+  function updateVisibility(){
+    const site = currentSite, mode = fields.mode.value;
+    const official = mode === 'de_official_2026', eu = mode === 'xls_auto';
+    const partsCost = costMode === 'parts', partsMass = massMode === 'parts';
+
+    Object.entries(siteBtns).forEach(([s, btn]) => btn.classList.toggle('active', s === site));
+    setSegActive('costModeSeg', costMode);
+    setSegActive('massModeSeg', massMode);
+
+    setVisible('costRmb', !partsCost);
+    ['qty', 'unit', 'rackCost', 'pack', 'addTax', 'costOutDisplay'].forEach(id => setVisible(id, partsCost));
+    setVisible('grossKg', !partsMass);
+    ['pcW', 'rackW', 'boxW', 'grossAutoDisplay'].forEach(id => setVisible(id, partsMass));
+
+    setVisible('jpVat', site === 'JP');
+    setVisible('manualFba', mode === 'manual');
+    setVisible('route', eu);
+    setVisible('peak', eu || official || mode === 'ca_xls');
+    setVisible('cep', site === 'DE' && (eu || official));
+    setVisible('surcharge2', official);
+    setVisible('lowFirst', official);
+    setVisible('isExceptionCat', eu || official);
+    setVisible('sipp', eu);
+    setVisible('usFuel', mode === 'us_2026');
+    setVisible('caLowPrice', mode === 'ca_xls');
+    setVisible('hazmat', eu || official || mode === 'ca_xls');
+    setVisible('caDim', mode === 'ca_xls');
+    setVisible('frozen', mode === 'jp_xls');
+
+    const sObj = E.SITES[site];
+    $('curBadge').textContent = sObj.symbol;
+    $('sitePill').textContent = `${site} · ${sObj.currency} (${sObj.symbol})`;
+    if (sObj.refFx){
+      $('fxAlert').hidden = false;
+      const refTxt = Number.isFinite(lastValidRmbPrice) && lastValidRmbPrice > 0
+        ? `原售价折合 ¥${lastValidRmbPrice.toFixed(2)}（按 ${sObj.refFx} ≈ ${(lastValidRmbPrice / sObj.refFx).toFixed(2)} ${sObj.currency}），`
+        : '';
+      $('fxAlertMsg').textContent = `注意：公司表 ${site} 填 EUR 口径 ${sObj.fx}，而 FBA 表收 ${sObj.currency}！${refTxt}请切换参考汇率或手填真实本币汇率与售价。`;
+      $('refFx').textContent = `切参考汇率 ${sObj.refFx}${Number.isFinite(lastValidRmbPrice) ? ' 并折算售价' : ''}`;
+    } else {
+      $('fxAlert').hidden = true;
+    }
+
+    $('modeNote').textContent = eu || official
+      ? `低价例外 8 类：${E.EXCEPTIONS.join('、')}。XLS 按 2026/1/5 低价门槛；旺季对照表内历史档。`
+      : mode === 'us_2026' || mode === 'us_2025' ? '美国非服装类费率（可选 2026-04-17 起 3.5% 燃油附加费）。'
+      : mode === 'ca_xls' ? '加拿大旺季：2025/10/15–2026/1/14；非旺季：2026/1/15 起（支持 <CA$14 减 CA$0.80）。'
+      : mode === 'jp_xls' ? '日本配送费均已含 10% 消费税；冷冻仅限 R44–R55 12 档（≤100cm / ≤10kg）。'
+      : '请填写后台 Fee Preview 或已核实尾程报价。';
+  }
+
+  function buildParams(){
+    const p = { site: currentSite, family };
+    for (const [id, el] of Object.entries(fields)){
+      if (['initials', 'sequence', 'attr', 'color', 'costOutDisplay', 'grossAutoDisplay'].includes(id)) continue;
+      if (el.type === 'checkbox') p[id] = el.checked;
+      else if (el.type === 'number') p[id] = el.value === '' ? null : el.valueAsNumber / (rateFields.includes(id) ? 100 : 1);
+      else p[id] = el.value;
+    }
+    if (costMode === 'total'){
+      p.costRmb = p.costRmb ?? NaN;
+      p.unit = 0; p.rackCost = 0; p.pack = 0; p.addTax = false;
+      p.qty = (massMode === 'parts' && fields.qty.value !== '') ? p.qty : 1;
+    } else {
+      delete p.costRmb;
+    }
+    if (massMode === 'measured') p.grossKg = p.grossKg ?? NaN;
+    else delete p.grossKg;
+    if (p.mode === 'de_official_2026') p.route = 'local';
+    return p;
+  }
+
+  // ===== 8-Site Matrix Rows =====
+  for (const site of E.MATRIX_SITES){
+    const tr = make('tr'), s = E.SITES[site];
+    const inp = make('input');
+    inp.type = 'number'; inp.step = 'any'; inp.min = '0';
+    inp.id = 'price_' + site;
+    inp.setAttribute('aria-label', `${site} 售价 ${s.currency}`);
+    const tdInp = make('td'); tdInp.append(inp);
+    const th = make('th', '', `${site} · ${s.symbol}`);
+    tr.append(th, tdInp);
+    const cols = [];
+    for (let i = 0; i < 7; i++){
+      const td = make('td', i === 6 ? 'route' : 'num');
+      tr.append(td);
+      cols.push(td);
+    }
+    $('matrix').append(tr);
+    matrixRows[site] = { inp, cols };
+    inp.addEventListener('input', () => {
+      if (inp.value === '') delete priceOverrides[site];
+      else priceOverrides[site] = inp.valueAsNumber;
+      render();
+    });
+  }
+
+  const fmt = (n, d = 2) => Number.isFinite(n) ? n.toFixed(d) : '—';
+  const pct = n => Number.isFinite(n) ? fmt(n * 100) + '%' : '—';
+  const amt = (n, s) => Number.isFinite(n) ? s + fmt(n) : '—';
+
+  function render(){
+    syncAutoBox();
+    updateVisibility();
+    const p = buildParams();
+    const r = E.compute(p);
+    lastResult = r; lastParams = p;
+    const g = r.shipping;
+    const sym = E.SITES[p.site].symbol;
+    const isFxMismatch = !!(E.SITES[p.site].refFx && Math.abs(r.fx - E.SITES[p.site].fx) < 1e-9);
+    if (!isFxMismatch && Number.isFinite(r.O) && r.O > 0 && Number.isFinite(r.fx) && r.fx > 0){
+      lastValidRmbPrice = r.O * r.fx;
+    }
+
+    // Live intermediate outputs
+    if (costMode === 'parts'){
+      if (fields.qty.value === '' || fields.unit.value === ''){
+        fields.costOutDisplay.value = '待填写套内件数与单件采购价';
+      } else {
+        const qVal = fields.qty.valueAsNumber || 0, uVal = fields.unit.valueAsNumber || 0;
+        const rkVal = fields.rackCost.valueAsNumber || 0, pkVal = fields.pack.valueAsNumber || 0;
+        const raw = qVal * uVal + rkVal + pkVal;
+        const tot = fields.addTax.checked ? raw * 1.13 : raw;
+        fields.costOutDisplay.value = `¥${fmt(tot)}（裸本 ¥${fmt(raw)}${fields.addTax.checked ? ' × 1.13' : ''}）`;
+      }
+    }
+    if (massMode === 'parts'){
+      fields.grossAutoDisplay.value = g ? `${fmt(g.grossKg, 3)} kg（${Math.round(g.grossKg * 1000)} g）` : '待填写单件实重与有效箱规';
+    }
+    $('priceRmbEq').textContent = Number.isFinite(r.O) && Number.isFinite(r.fx) ? `≈ ¥${fmt(r.O * r.fx)}` : '—';
+
+    // Hero KPIs
+    const wCls = isFxMismatch ? 'c-bad' : !r.ok ? '' : r.W === null ? 'c-warn' : r.W >= 0.15 ? 'c-good' : (r.W >= 0.10 ? 'c-warn' : 'c-bad');
+    const wBadge = isFxMismatch ? ['币种错配', 'bg-bad']
+      : !r.ok ? ['待核实', 'bg-warn']
+      : r.W === null ? ['售价为 0', 'bg-warn']
+      : r.W >= 0.15 ? ['达标 ≥15%', 'bg-good']
+      : r.W >= 0.10 ? ['偏薄 10–15%', 'bg-warn'] : ['不足 10%', 'bg-bad'];
+    const capCls = !r.ok ? '' : (r.costRmb <= r.cap15_exec ? 'c-good' : 'c-bad');
+
+    const kpiData = [
+      { label: '单套净利润 V', val: amt(r.V, '¥'), cls: wCls, sub: `${amt(r.Vfx, sym)} / 套`, badge: null },
+      { label: '利润率 W', val: pct(r.W), cls: wCls, sub: `净售价留存 ${pct(r.k)}`, badge: wBadge },
+      { label: '15% 含票红线', val: amt(r.cap15_exec, '¥'), cls: capCls,
+        sub: costMode === 'parts' ? `折单件裸报价 ≤ ${amt(r.cap15pc_exec, '¥')}` : `折单件含票 ≤ ${amt(r.cap15pc_exec, '¥')}`, badge: null }
+    ];
+    $('summary').replaceChildren(...kpiData.map(item => {
+      const card = make('div', 'kpi-card');
+      const lbl = make('div', 'k-label');
+      lbl.append(make('span', '', item.label));
+      if (item.badge) lbl.append(make('span', 'status-pill ' + item.badge[1], item.badge[0]));
+      const val = make('div', ('k-val ' + item.cls).trim(), item.val);
+      const sub = make('div', 'k-sub', item.sub);
+      card.append(lbl, val, sub);
+      return card;
+    }));
+
+    // 4-Chip Ratio Ribbon
+    const ratios = [
+      ['头程占比 X', pct(r.X)],
+      ['尾程占比 Y', pct(r.Y)],
+      ['采购占比 Z', pct(r.Z)],
+      ['税费留存率 k', pct(r.k)]
+    ];
+    $('ratioStrip').replaceChildren(...ratios.map(([k, v]) => {
+      const chip = make('div', 'ratio-chip');
+      chip.append(make('span', '', k), make('b', '', v));
+      return chip;
+    }));
+
+    // Telemetry strip
+    if (g){
+      $('telemetry').replaceChildren(
+        ...[
+          `体积 <b>${fmt(g.volM3, 5)} m³</b>`,
+          `头程计费重 <b>${fmt(g.headBillKg, 3)} kg</b> (实重 ${fmt(g.grossKg, 3)} / ÷6000 ${fmt(g.headVolKg, 3)})`,
+          `美制 <b>${[g.L_in, g.W_in, g.H_in].map(n => fmt(n, 2)).join('×')} in</b>`,
+          `美站抛重 <b>${g.isDimHeavy ? '是' : '否'}</b> (体积 ${fmt(g.volLb, 3)} / 实重 ${fmt(g.grossLb, 3)} lb)`
+        ].map(html => { const sp = make('span', 'tele-chip'); sp.innerHTML = html; return sp; })
+      );
+    } else $('telemetry').replaceChildren();
+
+    // Warnings
+    $('warnings').replaceChildren(...r.warnings.map(w => {
+      const severe = ['FX_CURRENCY_MISMATCH', 'INVALID_INPUT', 'MISSING_MANUAL', 'UNQUOTED', 'MODE_SITE', 'TARGET_DENOM', 'JP_FROZEN_INELIGIBLE', 'UK_NO_EFN', 'ZERO_PRICE', 'TARGET_TIER_JUMP'].includes(w.code);
+      const box = make('div', 'warn-item ' + (severe ? 'severe' : 'info'));
+      box.append(make('span', '', severe ? '⚠️' : 'ℹ️'), make('span', '', w.message));
+      return box;
+    }));
+
+    // Cost Breakdown Bar + Table
+    const parts = [];
+    if (r.ok && Number.isFinite(r.O)){
+      parts.push(['VAT 税费', r.O * r.vat, '#94a3b8']);
+      parts.push(['平台佣金', r.O * p.comm, '#f59e0b']);
+      parts.push(['广告推广', r.O * p.ads, '#ef4444']);
+      parts.push(['退款损耗', r.O * p.refund, '#a855f7']);
+      if (p.promo > 0) parts.push(['促销折扣', r.O * p.promo, '#ec4899']);
+      if (p.storage > 0) parts.push(['仓储费用', r.O * p.storage, '#14b8a6']);
+      parts.push(['FBA 尾程 Q', r.Q, '#3b82f6']);
+      parts.push(['头程运费 P', r.P, '#06b6d4']);
+      parts.push(['采购货本 H', r.Hc, '#64748b']);
+      const barParts = [...parts, ['单套利润 V', Math.max(r.Vfx, 0), '#10b981']];
+      const tot = barParts.reduce((a, b) => a + b[1], 0) || 1;
+      $('barTrack').replaceChildren(...barParts.map(([n, v, c]) => {
+        const seg = make('div', 'bar-seg');
+        seg.style.width = (v / tot * 100) + '%';
+        seg.style.background = c;
+        seg.title = `${n}: ${amt(v, sym)} (${r.O > 0 ? pct(v / r.O) : '—'})`;
+        return seg;
+      }));
+      $('barLegend').replaceChildren(...barParts.map(([n, , c]) => {
+        const it = make('span', 'legend-item');
+        const dot = make('span', 'legend-dot'); dot.style.background = c;
+        it.append(dot, make('span', '', n));
+        return it;
+      }));
+    } else {
+      $('barTrack').replaceChildren();
+      $('barLegend').replaceChildren();
+    }
+
+    // Reverse pricing 4-grid (executable floor/ceil values verified against tier jumps)
+    const uSub = r.U_tierChanged ? `含升档尾程 ${amt(r.U_fee, sym)}` : '实测过线 ≥15%';
+    const revs = [
+      ['R 零回款价', amt(r.R_exec, sym), '覆盖货本+尾程', false],
+      ['S 保本售价', amt(r.S_exec, sym), '净利润 ≥ 0', false],
+      ['T 10% 售价', amt(r.T_exec, sym), '实测过线 ≥10%', false],
+      ['U 15% 立项线', amt(r.U_exec, sym), uSub, true]
+    ];
+    $('revGrid').replaceChildren(...revs.map(([rk, rv, rd, isT]) => {
+      const box = make('div', isT ? 'rev-box target' : 'rev-box');
+      box.append(make('div', 'rk', rk), make('div', 'rv', rv), make('div', 'rd', rd));
+      return box;
+    }));
+
+    // Details table
+    const detRows = [];
+    if (Number.isFinite(r.O) && r.ok){
+      detRows.push([`含税售价 O`, amt(r.O, sym), amt(r.O * r.fx, '¥'), r.O > 0 ? '100.00%' : '—', 'total-row']);
+      for (const [n, v] of parts){
+        detRows.push([`− ${n}`, amt(v, sym), amt(v * r.fx, '¥'), r.O > 0 ? pct(v / r.O) : '—', '']);
+      }
+      detRows.push([`= 单套净利润 V`, amt(r.Vfx, sym), amt(r.V, '¥'), pct(r.W), 'total-row ' + wCls]);
+    }
+    $('details').replaceChildren(...detRows.map(([a, b, c, d, cls]) => {
+      const tr = make('tr', cls);
+      const tdA = make('td', '', a);
+      const tdB = make('td', 'num', b);
+      const tdC = make('td', 'num', c);
+      const tdD = make('td', 'num', d);
+      tr.append(tdA, tdB, tdC, tdD);
+      return tr;
+    }));
+
+    // FBA Trace (clear stale trace whenever r.fba is absent)
+    if (r.fba){
+      $('sourceBadge').textContent = `${r.fba.tier} · ${r.fba.source || '未命中'}`;
+      $('trace').textContent = g
+        ? `尾程推导：${r.fba.trace || '请核实费卡。'}\n头程计费：max(实重 ${fmt(g.grossKg, 3)} kg, ÷6000 体积重 ${fmt(g.headVolKg, 3)} kg) = ${fmt(g.headBillKg, 3)} kg × ¥${r.headRate} = ${amt(r.headRmb, '¥')}`
+        : (r.fba.trace || '');
+    } else {
+      $('sourceBadge').textContent = '—';
+      $('trace').textContent = '';
+    }
+
+    // 8-Site Matrix
+    const matrixRes = E.computeMultiSite(p, priceOverrides);
+    for (const site of E.MATRIX_SITES){
+      const { inp, cols } = matrixRows[site], row = matrixRes[site], ss = E.SITES[site].symbol;
+      if (!Object.hasOwn(priceOverrides, site)){
+        inp.value = '';
+        inp.placeholder = fmt(row.O);
+      }
+      const xyz = row.ok && row.X !== null ? `${fmt(row.X * 100, 1)}/${fmt(row.Y * 100, 1)}/${fmt(row.Z * 100, 1)}%` : '—';
+      const vals = [
+        amt(row.headRmb, '¥'), amt(row.Q, ss), amt(row.U_exec, ss), amt(row.V, '¥'),
+        pct(row.W), xyz,
+        row.ok ? `${row.fba.tier} · ${row.fba.source}` : row.warnings.map(w => w.message).join(' ')
+      ];
+      cols.forEach((td, i) => {
+        td.textContent = vals[i];
+        td.className = i === 6 ? 'route' : 'num';
+        if (i === 4 && row.ok && row.W !== null) td.classList.add(row.W >= 0.15 ? 'c-good' : row.W >= 0.10 ? 'c-warn' : 'c-bad');
+        td.title = row.warnings.map(w => w.message).join('\n');
+      });
+    }
+  }
+
+  // ===== Scenario Comparison Actions =====
+  function renderCompare(){
+    $('cmpCount').textContent = savedScenarios.length;
+    if (!savedScenarios.length){
+      $('compare').innerHTML = '<tr><td colspan="10" style="text-align:center;color:var(--muted)">点击右上角「+ 保存对比」即可把多个方案摆在一起对比</td></tr>';
+      return;
+    }
+    $('compare').replaceChildren(...savedScenarios.map((sc, idx) => {
+      const tr = make('tr');
+      const cls = !sc.ok ? '' : sc.W >= 0.15 ? 'c-good' : sc.W >= 0.10 ? 'c-warn' : 'c-bad';
+      const cells = [
+        [sc.label, ''], [fmt(sc.costRmb), 'num'], [fmt(sc.grossKg, 3), 'num'], [sc.box, 'num'],
+        [sc.fbaStr, 'num'], [sc.priceStr, 'num'], [fmt(sc.V), 'num ' + cls], [pct(sc.W), 'num ' + cls], [fmt(sc.cap15), 'num']
+      ];
+      cells.forEach(([t, c]) => tr.append(make('td', c, t)));
+      const tdDel = make('td');
+      const del = make('button', 'del-btn', '×');
+      del.type = 'button'; del.title = '删除此行';
+      del.onclick = () => { savedScenarios.splice(idx, 1); renderCompare(); };
+      tdDel.append(del);
+      tr.append(tdDel);
+      return tr;
+    }));
+  }
+
+  function saveCurrent(){
+    if (!lastResult || !lastParams) return;
+    const r = lastResult, p = lastParams, sym = E.SITES[p.site].symbol, g = r.shipping;
+    const custom = $('cmpLabel').value.trim();
+    const autoName = `${p.site} ${costMode === 'parts' ? p.qty + '件 ¥' + (p.unit || 0) : '整套¥' + fmt(r.costRmb)} ${amt(r.O, sym)}`;
+    savedScenarios.push({
+      label: custom || autoName,
+      costRmb: r.costRmb,
+      grossKg: g ? g.grossKg : NaN,
+      box: g ? `${g.L}×${g.W}×${g.H}` : '—',
+      fbaStr: amt(r.Q, sym),
+      priceStr: amt(r.O, sym),
+      V: r.V, W: r.W, cap15: r.cap15, ok: r.ok
+    });
+    $('cmpLabel').value = '';
+    renderCompare();
+    const orig = $('quickSaveBtn').textContent;
+    $('quickSaveBtn').textContent = '已保存 ✓';
+    setTimeout(() => { $('quickSaveBtn').textContent = orig; }, 1200);
+  }
+  $('quickSaveBtn').onclick = saveCurrent;
+  $('saveBtn').onclick = saveCurrent;
+  $('clearBtn').onclick = () => { savedScenarios.length = 0; renderCompare(); };
+  $('copyBtn').onclick = () => {
+    const cleanCell = v => String(v ?? '').replace(/[\t\r\n]+/g, ' ').trim();
+    const head = ['方案', '货本¥', '毛重kg', '箱规cm', 'FBA', '售价', '利润¥', '利润率', '15%红线¥'].join('\t');
+    const rows = savedScenarios.map(s => [cleanCell(s.label), fmt(s.costRmb), fmt(s.grossKg, 3), cleanCell(s.box), s.fbaStr, s.priceStr, fmt(s.V), pct(s.W), fmt(s.cap15)].join('\t'));
+    const txt = [head, ...rows].join('\n');
+    (navigator.clipboard ? navigator.clipboard.writeText(txt) : Promise.reject()).then(
+      () => { $('copyBtn').textContent = '已复制 ✓'; setTimeout(() => { $('copyBtn').textContent = '复制 Excel 表格'; }, 1400); },
+      () => { prompt('复制下面表格粘贴到 Excel：', txt); }
+    );
+  };
+
+  function copySimple(btn, val){
+    if (!val || val === '—') return;
+    (navigator.clipboard ? navigator.clipboard.writeText(val) : Promise.reject()).then(
+      () => { const t = btn.textContent; btn.textContent = '✓'; setTimeout(() => { btn.textContent = t; }, 1000); },
+      () => { prompt('复制编码：', val); }
+    );
+  }
+  $('copySpu').onclick = () => copySimple($('copySpu'), $('spuText').textContent);
+  $('copySku').onclick = () => copySimple($('copySku'), $('skuText').textContent);
+
+  // ===== Preset Loader & Site Switching =====
+  function loadPreset(){
+    const tag = $('preset').value, src = E.PRESETS[tag], p = { ...E.DEFAULTS, ...src };
+    family = src.family;
+    currentSite = src.site;
+    lastValidRmbPrice = null;
+    Object.keys(priceOverrides).forEach(k => delete priceOverrides[k]);
+    costMode = src.costRmb !== undefined ? 'total' : 'parts';
+    massMode = src.grossKg !== undefined ? 'measured' : 'parts';
+    setModes(src.site, src.mode);
+
+    for (const [id, el] of Object.entries(fields)){
+      if (['initials', 'sequence', 'attr', 'color', 'costOutDisplay', 'grossAutoDisplay'].includes(id)) continue;
+      if (el.type === 'checkbox') el.checked = !!p[id];
+      else if (rateFields.includes(id)) el.value = +(p[id] * 100).toFixed(8);
+      else if (id in p) el.value = p[id];
+      else if (el.tagName === 'INPUT') el.value = '';
+    }
+    if (costMode === 'total') fields.unit.value = '';
+    if (massMode === 'measured') fields.pcW.value = '';
+    fields.fx.value = E.SITES[src.site].fx;
+    fields.headRate.value = E.SITES[src.site].head;
+    fields.mode.value = src.mode;
+
+    // AutoBox defaults from preset metadata (stays OFF unless toggled ON)
+    const meta = src.autoBoxMeta || { dia: src.family === 'wood' ? 9.5 : 10, thick: src.family === 'wood' ? 0.5 : 1.7, margin: 0.5, nx: (p.qty === 18 || p.qty === 16 || p.qty === 12) ? 3 : 2, ny: 2 };
+    $('autoBox').checked = false;
+    $('boxQty').value = p.qty || 20;
+    $('dia').value = meta.dia;
+    $('thick').value = meta.thick;
+    $('margin').value = meta.margin;
+    $('nx').value = meta.nx;
+    $('ny').value = meta.ny;
+
+    $('presetNote').textContent = src.family === 'excel'
+      ? '公司样板：沿用原表 F 列数值（F2 表头写 1.13，批注写不含税，核实凭证前不二次加税）。'
+      : '组件报价试算：按选定税点与箱规实时算账。';
+    render();
+  }
+
+  function applyTargetParams(np){
+    setModes(np.site, np.mode);
+    fields.fx.value = E.SITES[np.site].fx;
+    fields.headRate.value = E.SITES[np.site].head;
+    fields.jpVat.value = np.jpVat;
+    fields.route.value = np.route;
+    fields.cep.checked = !!np.cep;
+    fields.surcharge2.checked = !!np.surcharge2;
+    fields.lowFirst.checked = !!np.lowFirst;
+    fields.peak.checked = !!np.peak;
+    fields.caDim.checked = !!np.caDim;
+    fields.caLowPrice.checked = !!np.caLowPrice;
+    fields.usFuel.checked = !!np.usFuel;
+    fields.frozen.checked = !!np.frozen;
+    fields.manualFba.value = '';
+  }
+
+  function onSiteChange(newSite){
+    if (newSite === currentSite) return;
+    const prevSite = currentSite, s = E.SITES[newSite];
+    const oldFx = fields.fx.valueAsNumber, curPrice = fields.price.valueAsNumber;
+    const prevMismatch = !!(E.SITES[prevSite].refFx && Math.abs(oldFx - E.SITES[prevSite].fx) < 1e-9);
+    const rmbBase = (!prevMismatch && Number.isFinite(curPrice) && curPrice > 0 && Number.isFinite(oldFx) && oldFx > 0)
+      ? curPrice * oldFx : lastValidRmbPrice;
+    if (Number.isFinite(rmbBase) && rmbBase > 0) lastValidRmbPrice = rmbBase;
+
+    const np = E.targetSiteParams(buildParams(), newSite);
+    currentSite = newSite;
+    applyTargetParams(np);
+
+    if (s.refFx){
+      fields.price.value = '';
+      $('presetNote').textContent = `${prevSite} → ${newSite}：原表该站汇率栏填欧元 7.83，未直接折算；请点击红色条内参考汇率或手填本币。`;
+    } else {
+      fields.price.value = Number.isFinite(rmbBase) && rmbBase > 0 ? (rmbBase / s.fx).toFixed(2) : '';
+      $('presetNote').textContent = `${prevSite} → ${newSite}：售价已按汇率折算，请按当地实际售价调整。`;
+    }
+    render();
+  }
+
+  // ===== Event Wiring =====
+  setSelectOptions($('preset'), Object.entries(E.PRESETS).map(([k, p]) => [k, p.label]));
+  $('preset').addEventListener('change', loadPreset);
+  $('reload').onclick = loadPreset;
+
+  document.querySelectorAll('#costModeSeg button').forEach(b => b.addEventListener('click', () => {
+    const next = b.dataset.val;
+    if (next === costMode) return;
+    if (next === 'total') fields.costRmb.value = (lastResult && Number.isFinite(lastResult.costRmb)) ? fmt(lastResult.costRmb) : '';
+    costMode = next;
+    render();
+  }));
+  document.querySelectorAll('#massModeSeg button').forEach(b => b.addEventListener('click', () => {
+    const next = b.dataset.val;
+    if (next === massMode) return;
+    if (next === 'measured') fields.grossKg.value = (lastResult && lastResult.shipping && Number.isFinite(lastResult.shipping.grossKg)) ? fmt(lastResult.shipping.grossKg, 3) : '';
+    massMode = next;
+    render();
+  }));
+
+  $('autoBox').addEventListener('change', () => {
+    if ($('autoBox').checked && costMode === 'parts') $('boxQty').value = fields.qty.value;
+    render();
+  });
+  ['boxQty', 'dia', 'thick', 'margin', 'nx', 'ny'].forEach(id => $(id).addEventListener('input', render));
+  fields.qty.addEventListener('input', () => { if ($('autoBox').checked) $('boxQty').value = fields.qty.value; });
+
+  for (const [k, el] of Object.entries(fields)){
+    const isNaming = ['initials', 'sequence', 'attr', 'color'].includes(k);
+    const ev = (el.tagName === 'SELECT' || el.type === 'checkbox') ? 'change' : 'input';
+    el.addEventListener(ev, isNaming ? updateNaming : render);
+  }
+  $('refFx').onclick = () => {
+    const ref = E.SITES[currentSite].refFx;
+    fields.fx.value = ref;
+    if (Number.isFinite(lastValidRmbPrice) && lastValidRmbPrice > 0) fields.price.value = (lastValidRmbPrice / ref).toFixed(2);
+    render();
+  };
+  $('rawFx').onclick = () => {
+    fields.fx.value = E.SITES[currentSite].fx;
+    fields.price.value = '';
+    render();
+  };
+
+  loadPreset();
+  updateNaming();
+}
+if (typeof document !== 'undefined') initApp();
+</script>
+</body>
+</html>

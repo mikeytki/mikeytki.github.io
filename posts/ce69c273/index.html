@@ -1,0 +1,1014 @@
+
+<!DOCTYPE html><html lang="zh-CN">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="hexo-theme" content="https://github.com/xaoxuu/hexo-theme-stellar/tree/1.28.1" theme-name="Stellar" theme-version="1.28.1">
+  
+  <meta name="generator" content="Hexo 6.3.0">
+  <meta http-equiv='x-dns-prefetch-control' content='on' />
+  
+  <meta name="renderer" content="webkit">
+  <meta name="force-rendering" content="webkit">
+  <meta http-equiv="X-UA-Compatible" content="IE=Edge,chrome=1">
+  <meta name="HandheldFriendly" content="True">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+  <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f9fafb">
+  <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#000">
+  <title>大型数据中心网络设计-Spine-Leaf架构实战 - MiKey</title>
+  
+    <meta name="description" content="Spine-Leaf架构是现代数据中心网络的主流设计，通过扁平化的两层结构实现高带宽、低延迟和无阻塞的网络通信。本文将深入讲解Spine-Leaf架构原理、VXLAN Overlay技术、BGP EVPN控制平面，以及华为数据中心网络的实战配置。">
+<meta property="og:type" content="article">
+<meta property="og:title" content="大型数据中心网络设计-Spine-Leaf架构实战">
+<meta property="og:url" content="http://mikeytki.github.io/posts/ce69c273/index.html">
+<meta property="og:site_name" content="MiKey">
+<meta property="og:description" content="Spine-Leaf架构是现代数据中心网络的主流设计，通过扁平化的两层结构实现高带宽、低延迟和无阻塞的网络通信。本文将深入讲解Spine-Leaf架构原理、VXLAN Overlay技术、BGP EVPN控制平面，以及华为数据中心网络的实战配置。">
+<meta property="og:locale" content="zh_CN">
+<meta property="article:published_time" content="2025-09-20T08:00:00.000Z">
+<meta property="article:modified_time" content="2025-12-27T17:06:19.429Z">
+<meta property="article:author" content="Mikey">
+<meta property="article:tag" content="网络工程">
+<meta property="article:tag" content="数据中心">
+<meta property="article:tag" content="Spine-Leaf">
+<meta property="article:tag" content="VXLAN">
+<meta property="article:tag" content="BGP EVPN">
+<meta name="twitter:card" content="summary">
+  
+  
+  <meta name="keywords" content="网络工程,数据中心,Spine-Leaf,VXLAN,BGP EVPN">
+  <!-- feed -->
+  
+    <link rel="alternate" href="/atom.xml" title="MiKey" type="application/atom+xml">
+  
+  <link rel="stylesheet" href="/css/main.css?v=1.28.1">
+  
+    <link rel="shortcut icon" href="https://cdn.jsdmirror.com/gh/mikeytki/CDN/img/M.png">
+  
+  
+  
+
+  <!-- Include Font Awesome -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css" media="defer" onload="this.media='all'">
+   
+<!-- hexo injector head_end start --><link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/Zfour/Butterfly-double-row-display@1.00/cardlistpost.min.css"/>
+<style>#recent-posts > .recent-post-item >.recent-post-info > .article-meta-wrap > .tags:before {content:"\A";
+  white-space: pre;}#recent-posts > .recent-post-item >.recent-post-info > .article-meta-wrap > .tags > .article-meta__separator{display:none}</style>
+<!-- hexo injector head_end end --></head><body><div class="sitebg"><div class="siteblur"></div></div>
+
+<div class="l_body s:aa content tech" id="start" layout="post" ><aside class="l_left"><div class="leftbar-container">
+
+
+<header class="header"><div class="logo-wrap"><a class="avatar" href="/"><div class="bg" style="opacity:0;background-image:url(https://gcore.jsdelivr.net/gh/cdn-x/placeholder@1.0.12/avatar/round/rainbow64@3x.webp);"></div><img no-lazy class="avatar" src="https://gcore.jsdelivr.net/gh/mikeytki/CDN/img/7.png" onerror="javascript:this.classList.add('error');this.src='https://gcore.jsdelivr.net/gh/cdn-x/placeholder@1.0.12/image/2659360.svg';"></a><a class="title" href="/"><div class="main" ff="title">MiKey</div><div class="sub normal cap">TK</div><div class="sub hover cap" style="opacity:0"> MiKey</div></a></div></header>
+
+<div class="nav-area">
+<div class="search-wrapper" id="search-wrapper"><form class="search-form"><a class="search-button" onclick="document.getElementById(&quot;search-input&quot;).focus();"><svg t="1705074644177" viewBox="0 0 1025 1024" version="1.1" xmlns="http://www.w3.org/2000/svg" p-id="1560" width="200" height="200"><path d="M1008.839137 935.96571L792.364903 719.491476a56.783488 56.783488 0 0 0-80.152866 0 358.53545 358.53545 0 1 1 100.857314-335.166073 362.840335 362.840335 0 0 1-3.689902 170.145468 51.248635 51.248635 0 1 0 99.217358 26.444296 462.057693 462.057693 0 1 0-158.255785 242.303546l185.930047 185.725053a51.248635 51.248635 0 0 0 72.568068 0 51.248635 51.248635 0 0 0 0-72.978056z" p-id="1561"></path><path d="M616.479587 615.969233a50.428657 50.428657 0 0 0-61.498362-5.534852 174.655348 174.655348 0 0 1-177.525271 3.484907 49.403684 49.403684 0 0 0-58.833433 6.76482l-3.074918 2.869923a49.403684 49.403684 0 0 0 8.609771 78.10292 277.767601 277.767601 0 0 0 286.992355-5.739847 49.403684 49.403684 0 0 0 8.404776-76.667958z" p-id="1562"></path></svg></a><input type="text" class="search-input" id="search-input" placeholder="站内搜索"></form><div id="search-result"></div><div class="search-no-result">没有找到内容！</div></div>
+
+
+<nav class="menu dis-select"><a class="nav-item active" title="博客" href="/" style="color:#1BCDFC"><svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"><path fill="currentColor" fill-rule="evenodd" d="M5.879 2.879C5 3.757 5 5.172 5 8v8c0 2.828 0 4.243.879 5.121C6.757 22 8.172 22 11 22h2c2.828 0 4.243 0 5.121-.879C19 20.243 19 18.828 19 16V8c0-2.828 0-4.243-.879-5.121C17.243 2 15.828 2 13 2h-2c-2.828 0-4.243 0-5.121.879M8.25 17a.75.75 0 0 1 .75-.75h3a.75.75 0 0 1 0 1.5H9a.75.75 0 0 1-.75-.75M9 12.25a.75.75 0 0 0 0 1.5h6a.75.75 0 0 0 0-1.5zM8.25 9A.75.75 0 0 1 9 8.25h6a.75.75 0 0 1 0 1.5H9A.75.75 0 0 1 8.25 9" clip-rule="evenodd"/><path fill="currentColor" d="M5.235 4.058C5 4.941 5 6.177 5 8v8c0 1.823 0 3.058.235 3.942L5 19.924c-.975-.096-1.631-.313-2.121-.803C2 18.243 2 16.828 2 14v-4c0-2.829 0-4.243.879-5.121c.49-.49 1.146-.707 2.121-.803zm13.53 15.884C19 19.058 19 17.822 19 16V8c0-1.823 0-3.059-.235-3.942l.235.018c.975.096 1.631.313 2.121.803C22 5.757 22 7.17 22 9.999v4c0 2.83 0 4.243-.879 5.122c-.49.49-1.146.707-2.121.803z" opacity=".5"/></svg></a><a class="nav-item" title="文档" href="/wiki/" style="color:#3DC550"><svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"><path fill="currentColor" fill-rule="evenodd" d="M14.25 4.48v3.057c0 .111 0 .27.02.406a.936.936 0 0 0 .445.683a.96.96 0 0 0 .783.072c.13-.04.272-.108.378-.159L17 8.005l1.124.534c.106.05.248.119.378.16a.958.958 0 0 0 .783-.073a.936.936 0 0 0 .444-.683c.021-.136.021-.295.021-.406V3.031c.113-.005.224-.01.332-.013C21.154 2.98 22 3.86 22 4.933v11.21c0 1.112-.906 2.01-2.015 2.08c-.97.06-2.108.179-2.985.41c-1.082.286-1.99 1.068-3.373 1.436c-.626.167-1.324.257-1.627.323V5.174c.32-.079 1.382-.203 1.674-.371c.184-.107.377-.216.576-.323m5.478 8.338a.75.75 0 0 1-.546.91l-4 1a.75.75 0 0 1-.364-1.456l4-1a.75.75 0 0 1 .91.546" clip-rule="evenodd"/><path fill="currentColor" d="M18.25 3.151c-.62.073-1.23.18-1.75.336a8.2 8.2 0 0 0-.75.27v3.182l.75-.356l.008-.005a1.13 1.13 0 0 1 .492-.13c.047 0 .094.004.138.01c.175.029.315.1.354.12l.009.005l.749.356V3.647z"/><path fill="currentColor" d="M12 5.214c-.334-.064-1.057-.161-1.718-.339C8.938 4.515 8.05 3.765 7 3.487c-.887-.234-2.041-.352-3.018-.412C2.886 3.007 2 3.9 2 4.998v11.146c0 1.11.906 2.01 2.015 2.079c.97.06 2.108.179 2.985.41c.486.129 1.216.431 1.873.726c1.005.451 2.052.797 3.127 1.034z" opacity=".5"/><path fill="currentColor" d="M4.273 12.818a.75.75 0 0 1 .91-.545l4 1a.75.75 0 1 1-.365 1.455l-4-1a.75.75 0 0 1-.545-.91m.909-4.545a.75.75 0 1 0-.364 1.455l4 1a.75.75 0 0 0 .364-1.455z"/></svg></a><a class="nav-item" title="探索" href="/explore/" style="color:#FA6400"><svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"><path fill="currentColor" d="M20 12a8 8 0 1 1-16 0a8 8 0 0 1 16 0" opacity=".5"/><path fill="currentColor" d="M17.712 5.453c1.047-.193 2.006-.259 2.797-.152c.77.103 1.536.393 1.956 1.064c.446.714.312 1.542-.012 2.258c-.33.728-.918 1.499-1.672 2.268c-1.516 1.547-3.836 3.226-6.597 4.697c-2.763 1.472-5.495 2.484-7.694 2.92c-1.095.217-2.098.299-2.923.201c-.8-.095-1.6-.383-2.032-1.075c-.47-.752-.296-1.63.07-2.379c.375-.768 1.032-1.586 1.872-2.403L4 12.416c0 .219.083.71.168 1.146c.045.23.09.444.123.596c-.652.666-1.098 1.263-1.339 1.756c-.277.567-.208.825-.145.925c.072.116.305.305.937.38c.609.073 1.44.018 2.455-.183c2.02-.4 4.613-1.351 7.28-2.772c2.667-1.42 4.85-3.015 6.23-4.423c.694-.707 1.15-1.334 1.377-1.836c.233-.515.167-.75.107-.844c-.07-.112-.289-.294-.883-.374c-.542-.072-1.272-.041-2.163.112L16.87 5.656c.338-.101.658-.17.842-.203"/></svg></a><a class="nav-item" title="社交" href="/friends/" style="color:#F44336"><svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"><path fill="currentColor" d="m13.629 20.472l-.542.916c-.483.816-1.69.816-2.174 0l-.542-.916c-.42-.71-.63-1.066-.968-1.262c-.338-.197-.763-.204-1.613-.219c-1.256-.021-2.043-.098-2.703-.372a5 5 0 0 1-2.706-2.706C2 14.995 2 13.83 2 11.5v-1c0-3.273 0-4.91.737-6.112a5 5 0 0 1 1.65-1.651C5.59 2 7.228 2 10.5 2h3c3.273 0 4.91 0 6.113.737a5 5 0 0 1 1.65 1.65C22 5.59 22 7.228 22 10.5v1c0 2.33 0 3.495-.38 4.413a5 5 0 0 1-2.707 2.706c-.66.274-1.447.35-2.703.372c-.85.015-1.275.022-1.613.219c-.338.196-.548.551-.968 1.262" opacity=".5"/><path fill="currentColor" d="M10.99 14.308c-1.327-.978-3.49-2.84-3.49-4.593c0-2.677 2.475-3.677 4.5-1.609c2.025-2.068 4.5-1.068 4.5 1.609c0 1.752-2.163 3.615-3.49 4.593c-.454.335-.681.502-1.01.502c-.329 0-.556-.167-1.01-.502"/></svg></a><a class="nav-item" title="利润计算器" href="/calculator/" style="color:#34eb5e"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="2" width="16" height="20" rx="3"/><path d="M8 7h8M8 12h2m4 0h2M8 16h2m4 0h2M8 20h8"/></svg></a><a class="nav-item" title="undefined" target="_blank" rel="noopener" href="https://github.com/mikeytki/mikeytki.github.io"><img src="https://cdn.jsdmirror.com/gh/mikeytki/CDN@main/img/github.svg"/></a><a class="nav-item" title="摄影" href="/Gallery/"><img src="https://cdn.jsdmirror.com/gh/cdn-x/placeholder@1.0.12/social/3616429.svg"/></a><a class="nav-item" title="关于" href="/about/#comments"><img src="https://cdn.jsdmirror.com/gh/cdn-x/placeholder@1.0.12/social/942ebbf1a4b91.svg"/></a></nav>
+</div>
+<div class="widgets">
+<widget class="widget-wrapper markdown"><div class="widget-body fs14"><p>欢迎来到小破站哟~<br><span id="jinrishici-sentence">正在加载今日诗词….</span></p>
+<script src="https://sdk.jinrishici.com/v2/browser/jinrishici.js" charset="utf-8"></script>
+
+<div class="linklist center" style="grid-template-columns:repeat(1,1fr);">
+<a class="link" title="前往专栏" href="/archives/"><div class="flex"><img  src="https://aran-bucket1.oss-cn-beijing.aliyuncs.com/img_forMarkdown/专栏.svg" /><span>前往专栏</span></div></a></div></div></widget>
+
+
+
+<widget class="widget-wrapper post-list"><div class="widget-header dis-select"><span class="name">最近更新</span></div><div class="widget-body fs14"><a class="item title" href="/posts/61142562/"><span class="title">渗透基础篇</span></a><a class="item title" href="/posts/b1ad0e26/"><span class="title">Linux Shell 常用命令速查</span></a><a class="item title" href="/posts/a0ff80f/"><span class="title">企业级SD-WAN网络架构设计与部署</span></a><a class="item title" href="/posts/a688c2be/"><span class="title">MPLS VPN企业组网实战</span></a><a class="item title" href="/posts/a02eb088/"><span class="title">hexo-stellar全局音乐</span></a><a class="item title" href="/posts/53b9c00d/"><span class="title">GitHub热门项目-Nuclei漏洞扫描引擎深度解析</span></a><a class="item title" href="/posts/23143de8/"><span class="title">GitHub热门项目-Hashcat密码破解原理与实战</span></a><a class="item title" href="/posts/feca31b0/"><span class="title">GitHub热门项目-Frp内网穿透原理与高级用法</span></a><a class="item title" href="/posts/4f9d7947/"><span class="title">GitHub热门项目-Cobalt Strike红队攻防深度解析</span></a><a class="item title" href="/posts/c5b8a5c1/"><span class="title">GitHub热门项目-BloodHound域渗透分析工具深度解析</span></a></div></widget>
+</div>
+
+</div></aside><div class="l_main" id="main">
+
+
+
+
+
+<div class="article banner top"><img class="bg" src="https://gcore.jsdelivr.net/gh/mikeytki/CDN/img/jx.jpeg">
+  <div class="content">
+    <div class="top bread-nav footnote"><div class="left"><div class="flex-row" id="breadcrumb"><a class="cap breadcrumb" href="/">主页</a>
+<span class="sep"></span><a class="cap breadcrumb" href="/">文章</a><span class="sep"></span><a class="cap breadcrumb-link" href="/categories/%E7%BD%91%E7%BB%9C%E5%B7%A5%E7%A8%8B/">网络工程</a></div><div id="tag"> <span>&nbsp标签：</span><a class="cap breadcrumb-link" href="/tags/BGP-EVPN/">BGP EVPN</a>&nbsp; <a class="cap breadcrumb-link" href="/tags/Spine-Leaf/">Spine-Leaf</a>&nbsp; <a class="cap breadcrumb-link" href="/tags/VXLAN/">VXLAN</a>&nbsp; <a class="cap breadcrumb-link" href="/tags/%E6%95%B0%E6%8D%AE%E4%B8%AD%E5%BF%83/">数据中心</a>&nbsp; <a class="cap breadcrumb-link" href="/tags/%E7%BD%91%E7%BB%9C%E5%B7%A5%E7%A8%8B/">网络工程</a>&nbsp</div>
+<div class="flex-row" id="post-meta"><span class="text created">发布于：<time datetime="2025-09-20T08:00:00.000Z">2025-09-20</time></span><span class="sep updated"></span><span class="text updated">更新于：<time datetime="2025-12-27T17:06:19.429Z">2025-12-28</time></span></div></div></div>
+    
+    <div class="bottom only-title">
+      
+      <div class="text-area">
+        <h1 class="text title"><span>大型数据中心网络设计-Spine-Leaf架构实战</span></h1>
+        
+      </div>
+    </div>
+    
+  </div>
+  </div><article class="md-text content"><p>Spine-Leaf架构是现代数据中心网络的主流设计，通过扁平化的两层结构实现高带宽、低延迟和无阻塞的网络通信。本文将深入讲解Spine-Leaf架构原理、VXLAN Overlay技术、BGP EVPN控制平面，以及华为数据中心网络的实战配置。</p>
+<span id="more"></span>
+
+<h2><span id="一-数据中心网络演进">一、数据中心网络演进</span></h2><h3><span id="11-传统三层架构的局限">1.1 传统三层架构的局限</span></h3><figure class="highlight ada"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br></pre></td><td class="code"><pre><span class="line">传统三层架构:</span><br><span class="line">                    ┌─────────────┐</span><br><span class="line">                    │   Core      │</span><br><span class="line">                    │   Layer     │</span><br><span class="line">                    └──────┬──────┘</span><br><span class="line">                           │</span><br><span class="line">            ┌──────────────┼──────────────┐</span><br><span class="line">            │              │              │</span><br><span class="line">     ┌──────▼──────┐┌──────▼──────┐┌──────▼──────┐</span><br><span class="line">     │ Aggregation ││ Aggregation ││ Aggregation │</span><br><span class="line">     │   Layer     ││   Layer     ││   Layer     │</span><br><span class="line">     └──────┬──────┘└──────┬──────┘└──────┬──────┘</span><br><span class="line">            │              │              │</span><br><span class="line">     ┌──────▼──────┐┌──────▼──────┐┌──────▼──────┐</span><br><span class="line">     │   <span class="keyword">Access</span>    ││   <span class="keyword">Access</span>    ││   <span class="keyword">Access</span>    │</span><br><span class="line">     │   Layer     ││   Layer     ││   Layer     │</span><br><span class="line">     └─────────────┘└─────────────┘└─────────────┘</span><br></pre></td></tr></table></figure>
+
+<table>
+<thead>
+<tr>
+<th>问题</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>带宽瓶颈</td>
+<td>南北向流量集中，东西向带宽不足</td>
+</tr>
+<tr>
+<td>延迟不一致</td>
+<td>不同路径延迟差异大</td>
+</tr>
+<tr>
+<td>STP限制</td>
+<td>生成树协议阻塞冗余链路</td>
+</tr>
+<tr>
+<td>扩展性差</td>
+<td>增加设备需要重新规划</td>
+</tr>
+<tr>
+<td>VLAN限制</td>
+<td>4096个VLAN无法满足云环境需求</td>
+</tr>
+</tbody></table>
+<h3><span id="12-spine-leaf架构优势">1.2 Spine-Leaf架构优势</span></h3><figure class="highlight subunit"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br></pre></td><td class="code"><pre><span class="line">Spine-Leaf架构:</span><br><span class="line">     ┌─────────┐  ┌─────────┐  ┌─────────┐  ┌─────────┐</span><br><span class="line">     │ Spine<span class="string">-1</span> │  │ Spine<span class="string">-2</span> │  │ Spine<span class="string">-3</span> │  │ Spine<span class="string">-4</span> │</span><br><span class="line">     └────┬────┘  └────┬────┘  └────┬────┘  └────┬────┘</span><br><span class="line">          │            │            │            │</span><br><span class="line">    ┌─────┼────────────┼────────────┼────────────┼─────┐</span><br><span class="line">    │     │            │            │            │     │</span><br><span class="line">┌───▼───┐ │ ┌───▼───┐  │  ┌───▼───┐ │ ┌───▼───┐  │ ┌───▼───┐</span><br><span class="line">│Leaf<span class="string">-1</span> │◄┼►│Leaf<span class="string">-2</span> │◄─┼─►│Leaf<span class="string">-3</span> │◄┼►│Leaf<span class="string">-4</span> │◄─┼►│Leaf<span class="string">-5</span> │</span><br><span class="line">└───┬───┘ │ └───┬───┘  │  └───┬───┘ │ └───┬───┘  │ └───┬───┘</span><br><span class="line">    │     │     │      │      │     │     │      │     │</span><br><span class="line">  Server Server Server Server Server Server Server Server</span><br></pre></td></tr></table></figure>
+
+<table>
+<thead>
+<tr>
+<th>优势</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>等价多路径</td>
+<td>任意两点间路径数相同，带宽一致</td>
+</tr>
+<tr>
+<td>低延迟</td>
+<td>最多两跳，延迟可预测</td>
+</tr>
+<tr>
+<td>无阻塞</td>
+<td>全网状连接，无STP阻塞</td>
+</tr>
+<tr>
+<td>易扩展</td>
+<td>增加Spine&#x2F;Leaf即可扩展</td>
+</tr>
+<tr>
+<td>东西向优化</td>
+<td>适合服务器间大量通信</td>
+</tr>
+</tbody></table>
+<h2><span id="二-underlay网络设计">二、Underlay网络设计</span></h2><h3><span id="21-物理拓扑规划">2.1 物理拓扑规划</span></h3><details class="tag-plugin colorful folding" color="cyanple" child="codeblock"><summary><span>拓扑规划</span></summary><div class="body"><figure class="highlight nestedtext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br></pre></td><td class="code"><pre><span class="line"><span class="attribute">设计参数</span><span class="punctuation">:</span></span><br><span class="line"><span class="bullet">-</span> <span class="string">Spine数量: 4台 (N+2冗余)</span></span><br><span class="line"><span class="bullet">-</span> <span class="string">Leaf数量: 32台 (可扩展至64台)</span></span><br><span class="line"><span class="bullet">-</span> <span class="string">上行带宽: 4 x 100G per Leaf</span></span><br><span class="line"><span class="bullet">-</span> <span class="string">下行带宽: 48 x 25G per Leaf</span></span><br><span class="line"><span class="bullet">-</span> <span class="string">超额比: 1:1 (无超额)</span></span><br><span class="line"></span><br><span class="line"><span class="attribute">IP地址规划</span><span class="punctuation">:</span></span><br><span class="line"><span class="bullet">-</span> <span class="string">Loopback: 10.0.0.0/24</span></span><br><span class="line">  <span class="bullet">-</span> <span class="string">Spine: 10.0.0.1-10.0.0.4</span></span><br><span class="line">  <span class="bullet">-</span> <span class="string">Leaf: 10.0.0.11-10.0.0.42</span></span><br><span class="line"><span class="bullet">-</span> <span class="string">P2P链路: 10.1.0.0/16</span></span><br><span class="line">  <span class="bullet">-</span> <span class="string">Spine1-Leaf1: 10.1.1.0/31</span></span><br><span class="line">  <span class="bullet">-</span> <span class="string">Spine1-Leaf2: 10.1.1.2/31</span></span><br><span class="line">  <span class="bullet">-</span> <span class="string">...</span></span><br><span class="line"><span class="bullet">-</span> <span class="string">VTEP: 10.0.1.0/24</span></span><br><span class="line">  <span class="bullet">-</span> <span class="string">Leaf1: 10.0.1.11</span></span><br><span class="line">  <span class="bullet">-</span> <span class="string">Leaf2: 10.0.1.12</span></span><br><span class="line">  <span class="bullet">-</span> <span class="string">...</span></span><br></pre></td></tr></table></figure></div></details>
+
+<h3><span id="22-spine交换机配置">2.2 Spine交换机配置</span></h3><details class="tag-plugin colorful folding" color="cyanple" child="codeblock"><summary><span>Spine配置</span></summary><div class="body"><figure class="highlight routeros"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br><span class="line">38</span><br><span class="line">39</span><br><span class="line">40</span><br><span class="line">41</span><br><span class="line">42</span><br><span class="line">43</span><br><span class="line">44</span><br><span class="line">45</span><br><span class="line">46</span><br><span class="line">47</span><br><span class="line">48</span><br><span class="line">49</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment"># Spine-1 基础配置</span></span><br><span class="line">&lt;Spine-1&gt;system-view</span><br><span class="line">[Spine-1]sysname Spine-1</span><br><span class="line"></span><br><span class="line"><span class="comment"># Loopback接口</span></span><br><span class="line">[Spine-1]interface LoopBack0</span><br><span class="line"><span class="built_in"> ip address </span>10.0.0.1 255.255.255.255</span><br><span class="line"></span><br><span class="line"><span class="comment"># 连接Leaf的接口配置</span></span><br><span class="line">[Spine-1]interface 100GE1/0/1</span><br><span class="line"> description To-Leaf-1</span><br><span class="line"> undo portswitch</span><br><span class="line"><span class="built_in"> ip address </span>10.1.1.0 255.255.255.254</span><br><span class="line"> mtu 9216</span><br><span class="line"></span><br><span class="line">[Spine-1]interface 100GE1/0/2</span><br><span class="line"> description To-Leaf-2</span><br><span class="line"> undo portswitch</span><br><span class="line"><span class="built_in"> ip address </span>10.1.1.2 255.255.255.254</span><br><span class="line"> mtu 9216</span><br><span class="line"></span><br><span class="line"><span class="comment"># ... 其他Leaf连接</span></span><br><span class="line"></span><br><span class="line"><span class="comment"># BGP配置 (Underlay)</span></span><br><span class="line">[Spine-1]bgp 65000</span><br><span class="line"> router-id 10.0.0.1</span><br><span class="line"></span><br><span class="line"> # Leaf对等体组</span><br><span class="line"><span class="built_in"> peer </span>LEAF as-number 65001</span><br><span class="line"><span class="built_in"> peer </span>LEAF connect-interface LoopBack0</span><br><span class="line"><span class="built_in"> peer </span>LEAF ebgp-max-hop 2</span><br><span class="line"></span><br><span class="line"> # 添加Leaf邻居</span><br><span class="line"><span class="built_in"> peer </span>10.0.0.11<span class="built_in"> group </span>LEAF</span><br><span class="line"><span class="built_in"> peer </span>10.0.0.12<span class="built_in"> group </span>LEAF</span><br><span class="line"><span class="built_in"> peer </span>10.0.0.13<span class="built_in"> group </span>LEAF</span><br><span class="line"> # <span class="built_in">..</span>. 其他Leaf</span><br><span class="line"></span><br><span class="line"> ipv4-family unicast</span><br><span class="line"> <span class="built_in"> peer </span>LEAF <span class="built_in">enable</span></span><br><span class="line"> <span class="built_in"> peer </span>LEAF next-hop-local</span><br><span class="line"> <span class="built_in"> network </span>10.0.0.1 255.255.255.255</span><br><span class="line"></span><br><span class="line"><span class="comment"># EVPN配置 (Overlay控制平面)</span></span><br><span class="line">[Spine-1]bgp 65000</span><br><span class="line"> l2vpn-family evpn</span><br><span class="line"> <span class="built_in"> peer </span>LEAF <span class="built_in">enable</span></span><br><span class="line"> <span class="built_in"> peer </span>LEAF reflect-client</span><br><span class="line"> <span class="built_in"> policy </span>vpn-target</span><br></pre></td></tr></table></figure></div></details>
+
+<h3><span id="23-leaf交换机配置">2.3 Leaf交换机配置</span></h3><details class="tag-plugin colorful folding" color="cyanple" child="codeblock"><summary><span>Leaf配置</span></summary><div class="body"><figure class="highlight routeros"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br><span class="line">38</span><br><span class="line">39</span><br><span class="line">40</span><br><span class="line">41</span><br><span class="line">42</span><br><span class="line">43</span><br><span class="line">44</span><br><span class="line">45</span><br><span class="line">46</span><br><span class="line">47</span><br><span class="line">48</span><br><span class="line">49</span><br><span class="line">50</span><br><span class="line">51</span><br><span class="line">52</span><br><span class="line">53</span><br><span class="line">54</span><br><span class="line">55</span><br><span class="line">56</span><br><span class="line">57</span><br><span class="line">58</span><br><span class="line">59</span><br><span class="line">60</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment"># Leaf-1 基础配置</span></span><br><span class="line">&lt;Leaf-1&gt;system-view</span><br><span class="line">[Leaf-1]sysname Leaf-1</span><br><span class="line"></span><br><span class="line"><span class="comment"># Loopback接口</span></span><br><span class="line">[Leaf-1]interface LoopBack0</span><br><span class="line"><span class="built_in"> ip address </span>10.0.0.11 255.255.255.255</span><br><span class="line"></span><br><span class="line"><span class="comment"># VTEP Loopback</span></span><br><span class="line">[Leaf-1]interface LoopBack1</span><br><span class="line"><span class="built_in"> ip address </span>10.0.1.11 255.255.255.255</span><br><span class="line"></span><br><span class="line"><span class="comment"># 上行接口 (连接Spine)</span></span><br><span class="line">[Leaf-1]interface 100GE1/0/49</span><br><span class="line"> description To-Spine-1</span><br><span class="line"> undo portswitch</span><br><span class="line"><span class="built_in"> ip address </span>10.1.1.1 255.255.255.254</span><br><span class="line"> mtu 9216</span><br><span class="line"></span><br><span class="line">[Leaf-1]interface 100GE1/0/50</span><br><span class="line"> description To-Spine-2</span><br><span class="line"> undo portswitch</span><br><span class="line"><span class="built_in"> ip address </span>10.1.2.1 255.255.255.254</span><br><span class="line"> mtu 9216</span><br><span class="line"></span><br><span class="line">[Leaf-1]interface 100GE1/0/51</span><br><span class="line"> description To-Spine-3</span><br><span class="line"> undo portswitch</span><br><span class="line"><span class="built_in"> ip address </span>10.1.3.1 255.255.255.254</span><br><span class="line"> mtu 9216</span><br><span class="line"></span><br><span class="line">[Leaf-1]interface 100GE1/0/52</span><br><span class="line"> description To-Spine-4</span><br><span class="line"> undo portswitch</span><br><span class="line"><span class="built_in"> ip address </span>10.1.4.1 255.255.255.254</span><br><span class="line"> mtu 9216</span><br><span class="line"></span><br><span class="line"><span class="comment"># BGP配置 (Underlay)</span></span><br><span class="line">[Leaf-1]bgp 65001</span><br><span class="line"> router-id 10.0.0.11</span><br><span class="line"></span><br><span class="line"> # Spine对等体组</span><br><span class="line"><span class="built_in"> peer </span>SPINE as-number 65000</span><br><span class="line"><span class="built_in"> peer </span>SPINE connect-interface LoopBack0</span><br><span class="line"><span class="built_in"> peer </span>SPINE ebgp-max-hop 2</span><br><span class="line"></span><br><span class="line"> # 添加Spine邻居</span><br><span class="line"><span class="built_in"> peer </span>10.0.0.1<span class="built_in"> group </span>SPINE</span><br><span class="line"><span class="built_in"> peer </span>10.0.0.2<span class="built_in"> group </span>SPINE</span><br><span class="line"><span class="built_in"> peer </span>10.0.0.3<span class="built_in"> group </span>SPINE</span><br><span class="line"><span class="built_in"> peer </span>10.0.0.4<span class="built_in"> group </span>SPINE</span><br><span class="line"></span><br><span class="line"> ipv4-family unicast</span><br><span class="line"> <span class="built_in"> peer </span>SPINE <span class="built_in">enable</span></span><br><span class="line"> <span class="built_in"> network </span>10.0.0.11 255.255.255.255</span><br><span class="line"> <span class="built_in"> network </span>10.0.1.11 255.255.255.255</span><br><span class="line">  maximum load-balancing 4</span><br><span class="line"></span><br><span class="line"><span class="comment"># ECMP负载均衡</span></span><br><span class="line">[Leaf-1]ip load-balance hash-mode 5-tuple</span><br></pre></td></tr></table></figure></div></details>
+
+<h2><span id="三-vxlan-overlay网络">三、VXLAN Overlay网络</span></h2><h3><span id="31-vxlan基础概念">3.1 VXLAN基础概念</span></h3><figure class="highlight pgsql"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br></pre></td><td class="code"><pre><span class="line">VXLAN封装结构:</span><br><span class="line">┌─────────────────────────────────────────────────────────────┐</span><br><span class="line">│ <span class="keyword">Outer</span> Ethernet │ <span class="keyword">Outer</span> IP │ UDP │ VXLAN │ <span class="keyword">Inner</span> Ethernet │ │</span><br><span class="line">│    <span class="keyword">Header</span>      │  <span class="keyword">Header</span>  │ Hdr │ <span class="keyword">Header</span>│    <span class="keyword">Header</span>      │ │</span><br><span class="line">│    (<span class="number">14</span>B)       │  (<span class="number">20</span>B)   │(<span class="number">8</span>B) │ (<span class="number">8</span>B)  │    (<span class="number">14</span>B)       │ │</span><br><span class="line">└─────────────────────────────────────────────────────────────┘</span><br><span class="line">                                    │</span><br><span class="line">                              ┌─────▼─────┐</span><br><span class="line">                              │   VNI     │</span><br><span class="line">                              │ (<span class="number">24</span>-<span class="type">bit</span>)  │</span><br><span class="line">                              │ <span class="number">16</span>M租户   │</span><br><span class="line">                              └───────────┘</span><br><span class="line"></span><br><span class="line">关键概念:</span><br><span class="line">- VNI (VXLAN Network Identifier): <span class="number">24</span>位，支持<span class="number">1600</span>万+租户</span><br><span class="line">- VTEP (VXLAN Tunnel Endpoint): 隧道端点，封装/解封装</span><br><span class="line">- NVE (Network Virtualization Edge): 华为VTEP实现</span><br><span class="line">- BD (Bridge <span class="keyword">Domain</span>): 二层广播域</span><br></pre></td></tr></table></figure>
+
+<h3><span id="32-vxlan配置">3.2 VXLAN配置</span></h3><details class="tag-plugin colorful folding" color="cyanple" child="codeblock"><summary><span>VXLAN配置</span></summary><div class="body"><figure class="highlight nim"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment"># Leaf-1 VXLAN配置</span></span><br><span class="line"></span><br><span class="line"><span class="comment"># 创建Bridge Domain</span></span><br><span class="line">[<span class="type">Leaf</span>-<span class="number">1</span>]bridge-domain <span class="number">100</span></span><br><span class="line"> vxlan vni <span class="number">10100</span></span><br><span class="line"></span><br><span class="line">[<span class="type">Leaf</span>-<span class="number">1</span>]bridge-domain <span class="number">200</span></span><br><span class="line"> vxlan vni <span class="number">10200</span></span><br><span class="line"></span><br><span class="line"><span class="comment"># 创建NVE接口</span></span><br><span class="line">[<span class="type">Leaf</span>-<span class="number">1</span>]<span class="keyword">interface</span> <span class="type">Nve1</span></span><br><span class="line"> source <span class="number">10</span>.<span class="number">0</span>.<span class="number">1</span>.<span class="number">11</span></span><br><span class="line"> vni <span class="number">10100</span> head-<span class="keyword">end</span> peer-list <span class="number">10</span>.<span class="number">0</span>.<span class="number">1</span>.<span class="number">12</span> <span class="number">10</span>.<span class="number">0</span>.<span class="number">1</span>.<span class="number">13</span></span><br><span class="line"> vni <span class="number">10200</span> head-<span class="keyword">end</span> peer-list <span class="number">10</span>.<span class="number">0</span>.<span class="number">1</span>.<span class="number">12</span> <span class="number">10</span>.<span class="number">0</span>.<span class="number">1</span>.<span class="number">13</span></span><br><span class="line"></span><br><span class="line"><span class="comment"># 服务器接入接口</span></span><br><span class="line">[<span class="type">Leaf</span>-<span class="number">1</span>]<span class="keyword">interface</span> <span class="number">25</span>GE1/<span class="number">0</span>/<span class="number">1</span></span><br><span class="line"> description <span class="type">Server</span>-<span class="number">1</span></span><br><span class="line"> port link-<span class="keyword">type</span> access</span><br><span class="line"> port default vlan <span class="number">100</span></span><br><span class="line"></span><br><span class="line"><span class="comment"># VLAN与BD映射</span></span><br><span class="line">[<span class="type">Leaf</span>-<span class="number">1</span>]vlan <span class="number">100</span></span><br><span class="line"> description <span class="type">Tenant</span>-A-<span class="type">Web</span></span><br><span class="line">[<span class="type">Leaf</span>-<span class="number">1</span>]vlan <span class="number">200</span></span><br><span class="line"> description <span class="type">Tenant</span>-A-<span class="type">DB</span></span><br><span class="line"></span><br><span class="line"><span class="comment"># 接口绑定BD</span></span><br><span class="line">[<span class="type">Leaf</span>-<span class="number">1</span>]<span class="keyword">interface</span> <span class="number">25</span>GE1/<span class="number">0</span>/<span class="number">1</span></span><br><span class="line"> port link-<span class="keyword">type</span> trunk</span><br><span class="line"> port trunk allow-pass vlan <span class="number">100</span> <span class="number">200</span></span><br><span class="line"></span><br><span class="line">[<span class="type">Leaf</span>-<span class="number">1</span>]bridge-domain <span class="number">100</span></span><br><span class="line"> l2 binding vlan <span class="number">100</span></span><br><span class="line"></span><br><span class="line">[<span class="type">Leaf</span>-<span class="number">1</span>]bridge-domain <span class="number">200</span></span><br><span class="line"> l2 binding vlan <span class="number">200</span></span><br></pre></td></tr></table></figure></div></details>
+
+<h2><span id="四-bgp-evpn控制平面">四、BGP EVPN控制平面</span></h2><h3><span id="41-evpn路由类型">4.1 EVPN路由类型</span></h3><table>
+<thead>
+<tr>
+<th>类型</th>
+<th>名称</th>
+<th>用途</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Type-1</td>
+<td>Ethernet Auto-Discovery</td>
+<td>多归属、快速收敛</td>
+</tr>
+<tr>
+<td>Type-2</td>
+<td>MAC&#x2F;IP Advertisement</td>
+<td>MAC和IP地址通告</td>
+</tr>
+<tr>
+<td>Type-3</td>
+<td>Inclusive Multicast</td>
+<td>BUM流量处理</td>
+</tr>
+<tr>
+<td>Type-4</td>
+<td>Ethernet Segment</td>
+<td>ES冗余</td>
+</tr>
+<tr>
+<td>Type-5</td>
+<td>IP Prefix</td>
+<td>三层路由通告</td>
+</tr>
+</tbody></table>
+<h3><span id="42-bgp-evpn配置">4.2 BGP EVPN配置</span></h3><details class="tag-plugin colorful folding" color="cyanple" child="codeblock"><summary><span>EVPN配置</span></summary><div class="body"><figure class="highlight mipsasm"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br><span class="line">38</span><br><span class="line">39</span><br><span class="line">40</span><br><span class="line">41</span><br><span class="line">42</span><br><span class="line">43</span><br><span class="line">44</span><br><span class="line">45</span><br><span class="line">46</span><br><span class="line">47</span><br><span class="line">48</span><br><span class="line">49</span><br><span class="line">50</span><br><span class="line">51</span><br><span class="line">52</span><br><span class="line">53</span><br><span class="line">54</span><br><span class="line">55</span><br><span class="line">56</span><br><span class="line">57</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment"># Leaf-1 BGP EVPN配置</span></span><br><span class="line"></span><br><span class="line"><span class="comment"># 创建VPN实例 (L3VNI)</span></span><br><span class="line">[Leaf<span class="number">-1</span>]ip vpn-<span class="keyword">instance </span>Tenant-A</span><br><span class="line"> ipv4-family</span><br><span class="line">  route-<span class="keyword">distinguisher </span><span class="number">10</span>.<span class="number">0</span>.<span class="number">0</span>.<span class="number">11</span>:<span class="number">100</span></span><br><span class="line">  vpn-target <span class="number">100</span>:<span class="number">100</span> export-<span class="keyword">extcommunity </span>evpn</span><br><span class="line">  vpn-target <span class="number">100</span>:<span class="number">100</span> import-<span class="keyword">extcommunity </span>evpn</span><br><span class="line"> vxlan vni <span class="number">10000</span></span><br><span class="line"></span><br><span class="line"><span class="comment"># BD绑定EVPN实例</span></span><br><span class="line">[Leaf<span class="number">-1</span>]<span class="keyword">bridge-domain </span><span class="number">100</span></span><br><span class="line"> vxlan vni <span class="number">10100</span></span><br><span class="line"> evpn</span><br><span class="line">  route-<span class="keyword">distinguisher </span><span class="number">10</span>.<span class="number">0</span>.<span class="number">0</span>.<span class="number">11</span>:<span class="number">10100</span></span><br><span class="line">  vpn-target <span class="number">10100</span>:<span class="number">10100</span> export-<span class="keyword">extcommunity</span></span><br><span class="line"><span class="keyword"></span>  vpn-target <span class="number">10100</span>:<span class="number">10100</span> import-<span class="keyword">extcommunity</span></span><br><span class="line"><span class="keyword"></span></span><br><span class="line">[Leaf<span class="number">-1</span>]<span class="keyword">bridge-domain </span><span class="number">200</span></span><br><span class="line"> vxlan vni <span class="number">10200</span></span><br><span class="line"> evpn</span><br><span class="line">  route-<span class="keyword">distinguisher </span><span class="number">10</span>.<span class="number">0</span>.<span class="number">0</span>.<span class="number">11</span>:<span class="number">10200</span></span><br><span class="line">  vpn-target <span class="number">10200</span>:<span class="number">10200</span> export-<span class="keyword">extcommunity</span></span><br><span class="line"><span class="keyword"></span>  vpn-target <span class="number">10200</span>:<span class="number">10200</span> import-<span class="keyword">extcommunity</span></span><br><span class="line"><span class="keyword"></span></span><br><span class="line"><span class="comment"># 创建VBDIF接口 (分布式网关)</span></span><br><span class="line">[Leaf<span class="number">-1</span>]interface Vbdif100</span><br><span class="line"> ip <span class="keyword">binding </span>vpn-<span class="keyword">instance </span>Tenant-A</span><br><span class="line"> ip <span class="keyword">address </span><span class="number">192</span>.<span class="number">168</span>.<span class="number">100</span>.<span class="number">1</span> <span class="number">255</span>.<span class="number">255</span>.<span class="number">255</span>.<span class="number">0</span></span><br><span class="line"> mac-<span class="keyword">address </span><span class="number">0000</span><span class="number">-5</span>e00<span class="number">-0100</span></span><br><span class="line"> arp collect host enable</span><br><span class="line"></span><br><span class="line">[Leaf<span class="number">-1</span>]interface Vbdif200</span><br><span class="line"> ip <span class="keyword">binding </span>vpn-<span class="keyword">instance </span>Tenant-A</span><br><span class="line"> ip <span class="keyword">address </span><span class="number">192</span>.<span class="number">168</span>.<span class="number">200</span>.<span class="number">1</span> <span class="number">255</span>.<span class="number">255</span>.<span class="number">255</span>.<span class="number">0</span></span><br><span class="line"> mac-<span class="keyword">address </span><span class="number">0000</span><span class="number">-5</span>e00<span class="number">-0200</span></span><br><span class="line"> arp collect host enable</span><br><span class="line"></span><br><span class="line"><span class="comment"># L3VNI接口</span></span><br><span class="line">[Leaf<span class="number">-1</span>]interface Vbdif1000</span><br><span class="line"> ip <span class="keyword">binding </span>vpn-<span class="keyword">instance </span>Tenant-A</span><br><span class="line"> ip <span class="keyword">address </span><span class="number">10</span>.<span class="number">0</span>.<span class="number">100</span>.<span class="number">11</span> <span class="number">255</span>.<span class="number">255</span>.<span class="number">255</span>.<span class="number">255</span></span><br><span class="line"></span><br><span class="line">[Leaf<span class="number">-1</span>]<span class="keyword">bridge-domain </span><span class="number">1000</span></span><br><span class="line"> vxlan vni <span class="number">10000</span></span><br><span class="line"></span><br><span class="line"><span class="comment"># BGP EVPN邻居配置</span></span><br><span class="line">[Leaf<span class="number">-1</span>]<span class="keyword">bgp </span><span class="number">65001</span></span><br><span class="line"> l2vpn-family evpn</span><br><span class="line">  peer <span class="number">10</span>.<span class="number">0</span>.<span class="number">0</span>.<span class="number">1</span> enable</span><br><span class="line">  peer <span class="number">10</span>.<span class="number">0</span>.<span class="number">0</span>.<span class="number">2</span> enable</span><br><span class="line">  peer <span class="number">10</span>.<span class="number">0</span>.<span class="number">0</span>.<span class="number">3</span> enable</span><br><span class="line">  peer <span class="number">10</span>.<span class="number">0</span>.<span class="number">0</span>.<span class="number">4</span> enable</span><br><span class="line">  peer <span class="number">10</span>.<span class="number">0</span>.<span class="number">0</span>.<span class="number">1</span> reflect-client</span><br><span class="line"></span><br><span class="line"> ipv4-family vpn-<span class="keyword">instance </span>Tenant-A</span><br><span class="line">  advertise l2vpn evpn</span><br></pre></td></tr></table></figure></div></details>
+
+<h3><span id="43-分布式网关配置">4.3 分布式网关配置</span></h3><details class="tag-plugin colorful folding" color="cyanple" child="codeblock"><summary><span>分布式网关</span></summary><div class="body"><figure class="highlight mipsasm"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment"># 所有Leaf配置相同的网关MAC和IP</span></span><br><span class="line"><span class="comment"># 实现Anycast Gateway</span></span><br><span class="line"></span><br><span class="line"><span class="comment"># Leaf-1</span></span><br><span class="line">[Leaf<span class="number">-1</span>]interface Vbdif100</span><br><span class="line"> ip <span class="keyword">binding </span>vpn-<span class="keyword">instance </span>Tenant-A</span><br><span class="line"> ip <span class="keyword">address </span><span class="number">192</span>.<span class="number">168</span>.<span class="number">100</span>.<span class="number">1</span> <span class="number">255</span>.<span class="number">255</span>.<span class="number">255</span>.<span class="number">0</span></span><br><span class="line"> mac-<span class="keyword">address </span><span class="number">0000</span><span class="number">-5</span>e00<span class="number">-0100</span>  <span class="comment"># 所有Leaf相同</span></span><br><span class="line"> arp collect host enable</span><br><span class="line"></span><br><span class="line"><span class="comment"># Leaf-2</span></span><br><span class="line">[Leaf<span class="number">-2</span>]interface Vbdif100</span><br><span class="line"> ip <span class="keyword">binding </span>vpn-<span class="keyword">instance </span>Tenant-A</span><br><span class="line"> ip <span class="keyword">address </span><span class="number">192</span>.<span class="number">168</span>.<span class="number">100</span>.<span class="number">1</span> <span class="number">255</span>.<span class="number">255</span>.<span class="number">255</span>.<span class="number">0</span></span><br><span class="line"> mac-<span class="keyword">address </span><span class="number">0000</span><span class="number">-5</span>e00<span class="number">-0100</span>  <span class="comment"># 所有Leaf相同</span></span><br><span class="line"> arp collect host enable</span><br><span class="line"></span><br><span class="line"><span class="comment"># 优势:</span></span><br><span class="line"><span class="comment"># 1. 本地网关，减少跨Leaf流量</span></span><br><span class="line"><span class="comment"># 2. 虚拟机迁移无需更改网关</span></span><br><span class="line"><span class="comment"># 3. 负载均衡，提高可用性</span></span><br></pre></td></tr></table></figure></div></details>
+
+<h2><span id="五-多租户隔离">五、多租户隔离</span></h2><h3><span id="51-vrf隔离配置">5.1 VRF隔离配置</span></h3><details class="tag-plugin colorful folding" color="cyanple" child="codeblock"><summary><span>多租户配置</span></summary><div class="body"><figure class="highlight mipsasm"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment"># 租户A配置</span></span><br><span class="line">[Leaf<span class="number">-1</span>]ip vpn-<span class="keyword">instance </span>Tenant-A</span><br><span class="line"> ipv4-family</span><br><span class="line">  route-<span class="keyword">distinguisher </span><span class="number">10</span>.<span class="number">0</span>.<span class="number">0</span>.<span class="number">11</span>:<span class="number">100</span></span><br><span class="line">  vpn-target <span class="number">100</span>:<span class="number">100</span> export-<span class="keyword">extcommunity </span>evpn</span><br><span class="line">  vpn-target <span class="number">100</span>:<span class="number">100</span> import-<span class="keyword">extcommunity </span>evpn</span><br><span class="line"> vxlan vni <span class="number">10000</span></span><br><span class="line"></span><br><span class="line"><span class="comment"># 租户B配置</span></span><br><span class="line">[Leaf<span class="number">-1</span>]ip vpn-<span class="keyword">instance </span>Tenant-<span class="keyword">B</span></span><br><span class="line"><span class="keyword"></span> ipv4-family</span><br><span class="line">  route-<span class="keyword">distinguisher </span><span class="number">10</span>.<span class="number">0</span>.<span class="number">0</span>.<span class="number">11</span>:<span class="number">200</span></span><br><span class="line">  vpn-target <span class="number">200</span>:<span class="number">200</span> export-<span class="keyword">extcommunity </span>evpn</span><br><span class="line">  vpn-target <span class="number">200</span>:<span class="number">200</span> import-<span class="keyword">extcommunity </span>evpn</span><br><span class="line"> vxlan vni <span class="number">20000</span></span><br><span class="line"></span><br><span class="line"><span class="comment"># 租户A的BD</span></span><br><span class="line">[Leaf<span class="number">-1</span>]<span class="keyword">bridge-domain </span><span class="number">100</span></span><br><span class="line"> vxlan vni <span class="number">10100</span></span><br><span class="line"> evpn</span><br><span class="line">  route-<span class="keyword">distinguisher </span><span class="number">10</span>.<span class="number">0</span>.<span class="number">0</span>.<span class="number">11</span>:<span class="number">10100</span></span><br><span class="line">  vpn-target <span class="number">10100</span>:<span class="number">10100</span> export-<span class="keyword">extcommunity</span></span><br><span class="line"><span class="keyword"></span>  vpn-target <span class="number">10100</span>:<span class="number">10100</span> import-<span class="keyword">extcommunity</span></span><br><span class="line"><span class="keyword"></span></span><br><span class="line"><span class="comment"># 租户B的BD</span></span><br><span class="line">[Leaf<span class="number">-1</span>]<span class="keyword">bridge-domain </span><span class="number">300</span></span><br><span class="line"> vxlan vni <span class="number">20100</span></span><br><span class="line"> evpn</span><br><span class="line">  route-<span class="keyword">distinguisher </span><span class="number">10</span>.<span class="number">0</span>.<span class="number">0</span>.<span class="number">11</span>:<span class="number">20100</span></span><br><span class="line">  vpn-target <span class="number">20100</span>:<span class="number">20100</span> export-<span class="keyword">extcommunity</span></span><br><span class="line"><span class="keyword"></span>  vpn-target <span class="number">20100</span>:<span class="number">20100</span> import-<span class="keyword">extcommunity</span></span><br><span class="line"><span class="keyword"></span></span><br><span class="line"><span class="comment"># 租户间完全隔离</span></span><br><span class="line"><span class="comment"># 不同VNI、不同VRF、不同RT</span></span><br></pre></td></tr></table></figure></div></details>
+
+<h3><span id="52-服务链集成">5.2 服务链集成</span></h3><details class="tag-plugin colorful folding" color="cyanple" child="codeblock"><summary><span>服务链配置</span></summary><div class="body"><figure class="highlight css"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br></pre></td><td class="code"><pre><span class="line"># 防火墙服务链配置</span><br><span class="line"></span><br><span class="line"># 创建服务BD</span><br><span class="line"><span class="selector-attr">[Leaf-1]</span>bridge-domain <span class="number">999</span></span><br><span class="line"> description Firewall-Service</span><br><span class="line"> vxlan vni <span class="number">99999</span></span><br><span class="line"></span><br><span class="line"># 防火墙接入</span><br><span class="line"><span class="selector-attr">[Leaf-1]</span>interface <span class="number">25</span>GE1/<span class="number">0</span>/<span class="number">48</span></span><br><span class="line"> description <span class="selector-tag">To</span>-Firewall</span><br><span class="line"> port link-type trunk</span><br><span class="line"> port trunk allow-pass vlan <span class="number">999</span></span><br><span class="line"></span><br><span class="line"># 策略路由引流</span><br><span class="line"><span class="selector-attr">[Leaf-1]</span>acl number <span class="number">3000</span></span><br><span class="line"> rule <span class="number">5</span> permit ip <span class="selector-tag">source</span> <span class="number">192.168</span>.<span class="number">100.0</span> <span class="number">0.0</span>.<span class="number">0.255</span> destination <span class="number">192.168</span>.<span class="number">200.0</span> <span class="number">0.0</span>.<span class="number">0.255</span></span><br><span class="line"></span><br><span class="line"><span class="selector-attr">[Leaf-1]</span>traffic classifier <span class="selector-tag">to</span>-firewall</span><br><span class="line"> if-match acl <span class="number">3000</span></span><br><span class="line"></span><br><span class="line"><span class="selector-attr">[Leaf-1]</span>traffic behavior redirect-fw</span><br><span class="line"> redirect ip-nexthop <span class="number">10.0</span>.<span class="number">99.1</span></span><br><span class="line"></span><br><span class="line"><span class="selector-attr">[Leaf-1]</span>traffic policy service-chain</span><br><span class="line"> classifier <span class="selector-tag">to</span>-firewall behavior redirect-fw</span><br><span class="line"></span><br><span class="line"><span class="selector-attr">[Leaf-1]</span>interface Vbdif100</span><br><span class="line"> traffic-policy service-chain inbound</span><br></pre></td></tr></table></figure></div></details>
+
+<h2><span id="六-高可用设计">六、高可用设计</span></h2><h3><span id="61-m-lag多活网关">6.1 M-LAG多活网关</span></h3><details class="tag-plugin colorful folding" color="cyanple" child="codeblock"><summary><span>M-LAG配置</span></summary><div class="body"><figure class="highlight gradle"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br><span class="line">38</span><br><span class="line">39</span><br><span class="line">40</span><br><span class="line">41</span><br><span class="line">42</span><br></pre></td><td class="code"><pre><span class="line"># Leaf-<span class="number">1</span>和Leaf-<span class="number">2</span>组成M-LAG对</span><br><span class="line"></span><br><span class="line"># Leaf-<span class="number">1</span> M-LAG配置</span><br><span class="line">[Leaf-<span class="number">1</span>]m-lag</span><br><span class="line"> dfs-<span class="keyword">group</span> <span class="number">1</span></span><br><span class="line">  <span class="keyword">source</span> ip <span class="number">10.0</span>.<span class="number">0.11</span></span><br><span class="line">  peer-link peer-link <span class="number">1</span></span><br><span class="line">  priority <span class="number">100</span></span><br><span class="line"></span><br><span class="line">[Leaf-<span class="number">1</span>]<span class="keyword">interface</span> Eth-Trunk100</span><br><span class="line"> <span class="keyword">description</span> M-LAG-Peer-Link</span><br><span class="line"> mode lacp-<span class="keyword">static</span></span><br><span class="line"> trunkport <span class="number">100</span>GE1<span class="regexp">/0/</span><span class="number">53</span></span><br><span class="line"> trunkport <span class="number">100</span>GE1<span class="regexp">/0/</span><span class="number">54</span></span><br><span class="line"> peer-link <span class="number">1</span></span><br><span class="line"></span><br><span class="line"># M-LAG接口 (连接服务器)</span><br><span class="line">[Leaf-<span class="number">1</span>]<span class="keyword">interface</span> Eth-Trunk1</span><br><span class="line"> <span class="keyword">description</span> To-Server-Dual-Homed</span><br><span class="line"> mode lacp-<span class="keyword">static</span></span><br><span class="line"> m-lag <span class="number">1</span></span><br><span class="line"> trunkport <span class="number">25</span>GE1<span class="regexp">/0/</span><span class="number">1</span></span><br><span class="line"></span><br><span class="line"># Leaf-<span class="number">2</span> M-LAG配置</span><br><span class="line">[Leaf-<span class="number">2</span>]m-lag</span><br><span class="line"> dfs-<span class="keyword">group</span> <span class="number">1</span></span><br><span class="line">  <span class="keyword">source</span> ip <span class="number">10.0</span>.<span class="number">0.12</span></span><br><span class="line">  peer-link peer-link <span class="number">1</span></span><br><span class="line">  priority <span class="number">200</span></span><br><span class="line"></span><br><span class="line">[Leaf-<span class="number">2</span>]<span class="keyword">interface</span> Eth-Trunk100</span><br><span class="line"> <span class="keyword">description</span> M-LAG-Peer-Link</span><br><span class="line"> mode lacp-<span class="keyword">static</span></span><br><span class="line"> trunkport <span class="number">100</span>GE1<span class="regexp">/0/</span><span class="number">53</span></span><br><span class="line"> trunkport <span class="number">100</span>GE1<span class="regexp">/0/</span><span class="number">54</span></span><br><span class="line"> peer-link <span class="number">1</span></span><br><span class="line"></span><br><span class="line">[Leaf-<span class="number">2</span>]<span class="keyword">interface</span> Eth-Trunk1</span><br><span class="line"> <span class="keyword">description</span> To-Server-Dual-Homed</span><br><span class="line"> mode lacp-<span class="keyword">static</span></span><br><span class="line"> m-lag <span class="number">1</span></span><br><span class="line"> trunkport <span class="number">25</span>GE1<span class="regexp">/0/</span><span class="number">1</span></span><br></pre></td></tr></table></figure></div></details>
+
+<h3><span id="62-bfd快速检测">6.2 BFD快速检测</span></h3><details class="tag-plugin colorful folding" color="cyanple" child="codeblock"><summary><span>BFD配置</span></summary><div class="body"><figure class="highlight mipsasm"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment"># BGP BFD配置</span></span><br><span class="line">[Leaf<span class="number">-1</span>]<span class="keyword">bfd</span></span><br><span class="line"><span class="keyword"></span>[Leaf<span class="number">-1</span>]<span class="keyword">bfd </span><span class="keyword">bind </span>peer-ip <span class="number">10</span>.<span class="number">0</span>.<span class="number">0</span>.<span class="number">1</span> source-ip <span class="number">10</span>.<span class="number">0</span>.<span class="number">0</span>.<span class="number">11</span></span><br><span class="line"> <span class="keyword">discriminator </span>local <span class="number">1</span></span><br><span class="line"> <span class="keyword">discriminator </span>remote <span class="number">11</span></span><br><span class="line"> detect-<span class="keyword">multiplier </span><span class="number">3</span></span><br><span class="line"> min-tx-interval <span class="number">100</span></span><br><span class="line"> min-rx-interval <span class="number">100</span></span><br><span class="line"></span><br><span class="line">[Leaf<span class="number">-1</span>]<span class="keyword">bgp </span><span class="number">65001</span></span><br><span class="line"> peer <span class="number">10</span>.<span class="number">0</span>.<span class="number">0</span>.<span class="number">1</span> <span class="keyword">bfd </span>enable</span><br><span class="line"></span><br><span class="line"><span class="comment"># VXLAN隧道BFD</span></span><br><span class="line">[Leaf<span class="number">-1</span>]interface Nve1</span><br><span class="line"> vni <span class="number">10100</span> head-end peer-list <span class="number">10</span>.<span class="number">0</span>.<span class="number">1</span>.<span class="number">12</span> <span class="keyword">bfd </span>enable</span><br></pre></td></tr></table></figure></div></details>
+
+<h2><span id="七-监控与运维">七、监控与运维</span></h2><h3><span id="71-常用查看命令">7.1 常用查看命令</span></h3><details class="tag-plugin colorful folding" color="cyanple" child="codeblock"><summary><span>运维命令</span></summary><div class="body"><figure class="highlight css"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br></pre></td><td class="code"><pre><span class="line"># 查看VXLAN隧道状态</span><br><span class="line"><span class="attribute">display</span> vxlan tunnel <span class="attribute">all</span></span><br><span class="line"><span class="attribute">display</span> vxlan vni</span><br><span class="line"></span><br><span class="line"># 查看NVE接口</span><br><span class="line"><span class="attribute">display</span> interface nve1</span><br><span class="line"></span><br><span class="line"># 查看BD信息</span><br><span class="line"><span class="attribute">display</span> bridge-domain</span><br><span class="line"><span class="attribute">display</span> bridge-domain <span class="number">100</span> verbose</span><br><span class="line"></span><br><span class="line"># 查看MAC表</span><br><span class="line"><span class="attribute">display</span> mac-<span class="selector-tag">address</span> vxlan vni <span class="number">10100</span></span><br><span class="line"><span class="attribute">display</span> mac-<span class="selector-tag">address</span> bridge-domain <span class="number">100</span></span><br><span class="line"></span><br><span class="line"># 查看EVPN路由</span><br><span class="line"><span class="attribute">display</span> bgp evpn <span class="attribute">all</span> routing-<span class="selector-tag">table</span></span><br><span class="line"><span class="attribute">display</span> bgp evpn <span class="attribute">all</span> routing-<span class="selector-tag">table</span> mac-route</span><br><span class="line"><span class="attribute">display</span> bgp evpn <span class="attribute">all</span> routing-<span class="selector-tag">table</span> ip-prefix</span><br><span class="line"></span><br><span class="line"># 查看VPN实例路由</span><br><span class="line"><span class="attribute">display</span> ip routing-<span class="selector-tag">table</span> vpn-instance Tenant-<span class="selector-tag">A</span></span><br><span class="line"></span><br><span class="line"># 查看M-LAG状态</span><br><span class="line"><span class="attribute">display</span> m-lag</span><br><span class="line"><span class="attribute">display</span> m-lag interface</span><br><span class="line"></span><br><span class="line"># 查看ECMP</span><br><span class="line"><span class="attribute">display</span> ip routing-<span class="selector-tag">table</span> <span class="number">10.0</span>.<span class="number">0.12</span> verbose</span><br><span class="line"></span><br><span class="line"># 流量统计</span><br><span class="line"><span class="attribute">display</span> interface <span class="number">100</span>GE1/<span class="number">0</span>/<span class="number">1</span> statistics</span><br><span class="line"><span class="attribute">display</span> qos statistics interface <span class="number">100</span>GE1/<span class="number">0</span>/<span class="number">1</span></span><br></pre></td></tr></table></figure></div></details>
+
+<h3><span id="72-故障排查">7.2 故障排查</span></h3><details class="tag-plugin colorful folding" color="cyanple" child="codeblock"><summary><span>故障排查</span></summary><div class="body"><figure class="highlight mipsasm"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment"># VXLAN隧道不通</span></span><br><span class="line"><span class="number">1</span>. 检查Underlay连通性</span><br><span class="line">   ping -a <span class="number">10</span>.<span class="number">0</span>.<span class="number">1</span>.<span class="number">11</span> <span class="number">10</span>.<span class="number">0</span>.<span class="number">1</span>.<span class="number">12</span></span><br><span class="line"></span><br><span class="line"><span class="number">2</span>. 检查<span class="keyword">BGP邻居状态</span></span><br><span class="line"><span class="keyword"></span>   <span class="keyword">display </span><span class="keyword">bgp </span>peer</span><br><span class="line"></span><br><span class="line"><span class="number">3</span>. 检查EVPN路由</span><br><span class="line">   <span class="keyword">display </span><span class="keyword">bgp </span>evpn all routing-table</span><br><span class="line"></span><br><span class="line"><span class="number">4</span>. 检查NVE接口状态</span><br><span class="line">   <span class="keyword">display </span>interface nve1</span><br><span class="line"></span><br><span class="line"><span class="comment"># MAC学习问题</span></span><br><span class="line"><span class="number">1</span>. 检查本地MAC</span><br><span class="line">   <span class="keyword">display </span>mac-<span class="keyword">address </span><span class="keyword">bridge-domain </span><span class="number">100</span></span><br><span class="line"></span><br><span class="line"><span class="number">2</span>. 检查远端MAC</span><br><span class="line">   <span class="keyword">display </span>mac-<span class="keyword">address </span>vxlan vni <span class="number">10100</span></span><br><span class="line"></span><br><span class="line"><span class="number">3</span>. 检查EVPN Type<span class="number">-2</span>路由</span><br><span class="line">   <span class="keyword">display </span><span class="keyword">bgp </span>evpn all routing-table mac-route</span><br><span class="line"></span><br><span class="line"><span class="comment"># 三层路由问题</span></span><br><span class="line"><span class="number">1</span>. 检查VRF路由表</span><br><span class="line">   <span class="keyword">display </span>ip routing-table vpn-<span class="keyword">instance </span>Tenant-A</span><br><span class="line"></span><br><span class="line"><span class="number">2</span>. 检查EVPN Type<span class="number">-5</span>路由</span><br><span class="line">   <span class="keyword">display </span><span class="keyword">bgp </span>evpn all routing-table ip-<span class="keyword">prefix</span></span><br><span class="line"><span class="keyword"></span></span><br><span class="line"><span class="number">3</span>. 检查L3VNI配置</span><br><span class="line">   <span class="keyword">display </span>vxlan vni <span class="number">10000</span></span><br></pre></td></tr></table></figure></div></details>
+
+<h2><span id="八-设计最佳实践">八、设计最佳实践</span></h2><h3><span id="81-规划建议">8.1 规划建议</span></h3><table>
+<thead>
+<tr>
+<th>维度</th>
+<th>建议</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Spine数量</td>
+<td>4-8台，N+2冗余</td>
+</tr>
+<tr>
+<td>Leaf数量</td>
+<td>根据服务器规模，每Spine支持32-64 Leaf</td>
+</tr>
+<tr>
+<td>上行带宽</td>
+<td>4x100G或2x400G</td>
+</tr>
+<tr>
+<td>超额比</td>
+<td>关键业务1:1，普通业务3:1</td>
+</tr>
+<tr>
+<td>MTU</td>
+<td>9216字节（支持VXLAN封装）</td>
+</tr>
+<tr>
+<td>BGP ASN</td>
+<td>Spine统一ASN，Leaf独立ASN</td>
+</tr>
+</tbody></table>
+<h3><span id="82-部署检查清单">8.2 部署检查清单</span></h3><figure class="highlight mathematica"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br></pre></td><td class="code"><pre><span class="line">□ <span class="variable">Underlay</span>网络</span><br><span class="line">  □ <span class="built_in">Loopback</span>地址规划</span><br><span class="line">  □ <span class="variable">P2P</span>链路地址规划</span><br><span class="line">  □ <span class="variable">BGP</span>邻居建立</span><br><span class="line">  □ <span class="variable">ECMP</span>负载均衡</span><br><span class="line">  □ <span class="variable">BFD</span>快速检测</span><br><span class="line"></span><br><span class="line">□ <span class="built_in">Overlay</span>网络</span><br><span class="line">  □ <span class="variable">VNI</span>规划</span><br><span class="line">  □ <span class="variable">BD</span>配置</span><br><span class="line">  □ <span class="variable">NVE</span>接口配置</span><br><span class="line">  □ <span class="variable">EVPN</span>路由通告</span><br><span class="line"></span><br><span class="line">□ 租户配置</span><br><span class="line">  □ <span class="variable">VRF</span>实例</span><br><span class="line">  □ <span class="variable">L3VNI</span></span><br><span class="line">  □ 分布式网关</span><br><span class="line">  □ <span class="variable">RT</span><span class="operator">/</span><span class="variable">RD</span>规划</span><br><span class="line"></span><br><span class="line">□ 高可用</span><br><span class="line">  □ <span class="variable">M</span><span class="operator">-</span><span class="variable">LAG</span>配置</span><br><span class="line">  □ <span class="variable">Anycast</span> <span class="variable">Gateway</span></span><br><span class="line">  □ <span class="variable">BFD</span>检测</span><br><span class="line"></span><br><span class="line">□ 监控</span><br><span class="line">  □ <span class="variable">SNMP</span>配置</span><br><span class="line">  □ <span class="variable">Syslog</span>配置</span><br><span class="line">  □ <span class="variable">NetFlow</span>配置</span><br></pre></td></tr></table></figure>
+
+<h2><span id="九-总结">九、总结</span></h2><p>Spine-Leaf架构是现代数据中心网络的标准设计，结合VXLAN和BGP EVPN技术，可以构建高性能、可扩展、多租户的数据中心网络。关键要点：</p>
+<ol>
+<li><strong>扁平化设计</strong>：两层架构，等价多路径，低延迟</li>
+<li><strong>Overlay解耦</strong>：VXLAN实现网络虚拟化，突破VLAN限制</li>
+<li><strong>智能控制平面</strong>：BGP EVPN实现MAC&#x2F;IP自动学习和分发</li>
+<li><strong>分布式网关</strong>：Anycast Gateway实现本地转发</li>
+<li><strong>多租户隔离</strong>：VRF+VNI实现完全隔离</li>
+</ol>
+<p>掌握Spine-Leaf架构设计是数据中心网络工程师的核心技能。</p>
+
+<div class="article-footer fs14">
+    <section id="license">
+      <div class="header"><span>许可协议</span></div>
+      <div class="body"><p>本文采用 <a target="_blank" rel="noopener" href="https://creativecommons.org/licenses/by-nc-sa/4.0/">署名-非商业性使用-相同方式共享 4.0 国际</a> 许可协议，转载请注明出处。<center>主域名：<br><a target="_blank" rel="noopener" href="https://mikeytk.cn"><b><font color="#a591e0">mikeytk.cn</font></b></a><br>📬：<b><font color="#a591e0"><a href="mailto:&#x37;&#48;&#52;&#53;&#x39;&#x36;&#49;&#52;&#x31;&#x40;&#x71;&#113;&#x2e;&#99;&#111;&#109;">&#x37;&#48;&#52;&#53;&#x39;&#x36;&#49;&#52;&#x31;&#x40;&#x71;&#113;&#x2e;&#99;&#111;&#109;</a></font></b></a></center></p>
+</div>
+    </section>
+    
+    <section id="share">
+      <div class="header"><span>分享文章</span></div>
+      <div class="body">
+        <div class="link"><input class="copy-area" readonly="true" id="copy-link" value="http://mikeytki.github.io/posts/ce69c273/" /></div>
+        <div class="social-wrap dis-select"><a class="social share-item wechat" onclick="util.toggle(&quot;qrcode-wechat&quot)"><img  src="https://gcore.jsdelivr.net/gh/cdn-x/placeholder@1.0.12/social/b32ef3da1162a.svg" /></a><a class="social share-item weibo" target="_blank" rel="external nofollow noopener noreferrer" href="https://service.weibo.com/share/share.php?url=http://mikeytki.github.io/posts/ce69c273/&title=大型数据中心网络设计-Spine-Leaf架构实战 - MiKey&summary=Spine-Leaf架构是现代数据中心网络的主流设计，通过扁平化的两层结构实现高带宽、低延迟和无阻塞的网络通信。本文将深入讲解Spine-Leaf架构原理、VXLAN Overlay技术、BGP EVPN控制平面，以及华为数据中心网络..."><img  src="https://gcore.jsdelivr.net/gh/cdn-x/placeholder@1.0.12/social/80c07e4dbb303.svg" /></a><a class="social share-item email" href="mailto:?subject=大型数据中心网络设计-Spine-Leaf架构实战 - MiKey&amp;body=http://mikeytki.github.io/posts/ce69c273/"><img  src="https://gcore.jsdelivr.net/gh/cdn-x/placeholder@1.0.12/social/a1b00e20f425d.svg" /></a><a class="social share-item link" onclick="util.copy(&quot;copy-link&quot;, &quot;复制成功&quot;)"><img  src="https://gcore.jsdelivr.net/gh/cdn-x/placeholder@1.0.12/social/8411ed322ced6.svg" /></a></div>
+        
+        <div class="qrcode" id="qrcode-wechat" style="opacity:0;height:0">
+          <img src="https://api.qrserver.com/v1/create-qr-code/?size=256x256&data=http://mikeytki.github.io/posts/ce69c273/"/>
+        </div>
+        
+      </div>
+    </section>
+    </div>
+</article>
+<div class="related-wrap" id="read-next"><section class="body"><div class="item" id="prev"><div class="note">较新文章</div><a href="/posts/c5b8a5c1/">GitHub热门项目-BloodHound域渗透分析工具深度解析</a></div><div class="item" id="next"><div class="note">较早文章</div><a href="/posts/23143de8/">GitHub热门项目-Hashcat密码破解原理与实战</a></div></section></div>
+
+<div class="related-wrap" id="related-posts">
+    <section class='header'>
+      <div class='title cap theme'>您可能感兴趣的文章</div>
+    </section>
+    <section class='body'>
+    <div class="related-posts"><a class="item" href="/posts/ad452784/" title="eNSP路由器启动时一直显示#号"><span class="title">eNSP路由器启动时一直显示#号</span></a><a class="item" href="/posts/a688c2be/" title="MPLS VPN企业组网实战"><span class="title">MPLS VPN企业组网实战</span><span class="excerpt">MPLS VPN是运营商为企业提供的专线互联服务，通过标签交换和VRF技术实现多租户隔离和高效转发。本文将深入讲解MPLS VPN的核心原理、L3VPN&#x2F;L2VPN架构，以及华为设备的实战配置。</span></a><a class="item" href="/posts/a134e589/" title="三次握手"><span class="title">三次握手</span><span class="excerpt">TCP&#x2F;IP 三次握手是建立可靠的网络连接的过程，确保通信双方能够成功进行数据传输。它是基于 TCP（传输控制协议） 的连接机制，在客户端和服务器之间创建可靠的、双向通信的通道。</span></a><a class="item" href="/posts/a0ff80f/" title="企业级SD-WAN网络架构设计与部署"><span class="title">企业级SD-WAN网络架构设计与部署</span><span class="excerpt">SD-WAN（软件定义广域网）正在重塑企业网络架构，通过集中控制、智能选路和应用感知等技术，实现广域网的灵活部署和高效运维。本文将深入讲解SD-WAN的核心技术原理、架构设计和华为SD-WAN解决方案的实战部署。</span></a><a class="item" href="/posts/69809daf/" title="MAC地址学习"><span class="title">MAC地址学习</span><span class="excerpt">交换机主要用于在同一局域网（LAN）内连接多个设备（如计算机、打印机等）。它通过MAC地址表来识别和转发数据帧，使得数据只发送到目标设备，而不是网络中的所有设备，从而提高了网络效率和安全性。</span></a></div></section></div>
+
+
+
+
+<footer class="page-footer footnote"><hr><div class="sitemap"><div class="sitemap-group"><span class="fs15">博客</span><a href="/">近期</a><a href="/categories/">分类</a><a href="/tags/">标签</a><a href="/archives/">归档</a></div><div class="sitemap-group"><span class="fs15">项目</span><a target="_blank" rel="noopener" href="https://github.com/mikeytki/mikeytki.github.io">开源库</a></div><div class="sitemap-group"><span class="fs15">社交</span><a href="/friends/">友链</a><a href="/talk">留言板</a></div><div class="sitemap-group"><span class="fs15">更多</span><a href="/about">关于本站</a><a target="_blank" rel="noopener" href="https://github.com/mikeytki/mikeytki.github.io">GitHub</a></div></div><div class="footer-content"><div id="aplayer"></div><span id="lyrics_span"></span><span id="runtime_span"></span></div></footer>
+
+
+<script type="text/javascript">
+  function show_runtime() {
+      window.setTimeout(show_runtime, 1000); 
+
+      const startDate = new Date("2023/05/10 17:00:00"); 
+      const currentDate = new Date(); 
+      const timeDifference = currentDate - startDate; 
+
+      const millisecondsInADay = 24 * 60 * 60 * 1000; 
+      const days = timeDifference / millisecondsInADay; 
+      const fullDays = Math.floor(days); 
+      const hours = (days - fullDays) * 24; 
+      const fullHours = Math.floor(hours); 
+      const minutes = (hours - fullHours) * 60; 
+      const fullMinutes = Math.floor(minutes); 
+      const seconds = Math.floor((minutes - fullMinutes) * 60); 
+
+      const timeString = `
+  <span style="color: yellow">${fullDays}</span> 天 
+  <span style="color: skyblue">${fullHours.toString().padStart(2, '0')}</span> 小时 
+  <span style="color: pink">${fullMinutes.toString().padStart(2, '0')}</span> 分 
+  <span style="color: orange">${seconds.toString().padStart(2, '0')}</span> 秒
+`;
+
+      const currentHour = currentDate.getHours();  // 获取当前小时数
+
+      let message;
+      if (currentHour < 18 && currentHour >= 9) {  // 使用当前小时数进行条件判断
+          message = `<img class='boardsign' src='https://img.shields.io/badge/mikey-red?style=social&logo=BuyMeACoffee' title='祝我马上财富自由呀~'><br>
+                  <div style="font-size:13px;font-weight:bold;">
+                    本站居然运行了 ${timeString} 
+                    <i id="heartbeat" class="fas fa-heartbeat"></i><br>
+                  </div>
+                  <div style="font-size:13px;font-weight:bold">
+                    本博客所有文章除特别声明外，均采用<a target="_blank" rel="noopener" href="https://creativecommons.org/licenses/by-nc-sa/4.0/">[CC BY-NC-SA 4.0]</a>
+                    许可协议，转载请注明出处。
+                  </div>`;
+      } else {
+          message = `<img class='boardsign' src='https://img.shields.io/badge/sleep-red?style=social&logo=BuyMeACoffee' title='下班了就该开开心心地玩耍~'><br>
+                    <div style="font-size:13px;font-weight:bold">
+                      本站居然运行了 ${timeString} 
+                      <i id="heartbeat" class="fas fa-heartbeat"></i><br>
+                    </div>
+                    <div style="font-size:13px;font-weight:bold">
+                      本博客所有文章除特别声明外，均采用<a target="_blank" rel="noopener" href="https://creativecommons.org/licenses/by-nc-sa/4.0/">[CC BY-NC-SA 4.0]</a>
+                      许可协议，转载请注明出处。
+                    </div>
+                    <br>`;
+        }
+        document.getElementById("runtime_span").innerHTML = message;
+        }
+        show_runtime();
+</script>
+
+
+
+<link rel="stylesheet" href="https://cdn.jsdmirror.com/gh/mikeytki/CDN/css/ZT.css" media="defer" onload="this.media='all'">
+  <!-- <link rel="stylesheet" href="https://unpkg.com/aplayer@1.10.1/dist/APlayer.min.css" media="defer" onload="this.media='all'"> 我的APlayer的样式https://gcore.jsdelivr.net/gh/mikeytki/CDN@main/css/APlayer.min.css || https://cdn.jsdelivr.net/npm/aplayer/dist/APlayer.min.css -->
+  <!-- <script src="https://unpkg.com/aplayer@1.10.1/dist/APlayer.min.js"></script>  APlayer的依赖-->
+  <!-- <script src="https://mengru.space/plugins/snow/index.js"></script> -->
+
+
+<!--
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/aplayer/dist/APlayer.min.css"> APlayer的样式 
+  <script src="https://cdn.jsdelivr.net/npm/aplayer/dist/APlayer.min.js"></script>
+
+  <div id='aplayer'></div>
+  <script>
+    var ap = new APlayer
+    ({
+        element: document.getElementById('aplayer'),
+        lrcType:3,
+        fixed: true,
+        mini: true,
+        audio: [
+          {
+            title: 'REALLY REALLY',
+            author:'WINNER',
+            url:'https://gcore.jsdelivr.net/gh/mikeytki/CDN/img/REALLY-REALLY-WINNER.mp3',
+            pic:'https://y.qq.com/music/photo_new/T002R300x300M000004bLTeF0z7TQt_1.jpg?max_age=2592000',
+            lrc:'https://gcore.jsdelivr.net/gh/mikeytki/CDN/img/REALLY%20REALLY.lrc'
+          }, 
+          {
+            title: '诺言',
+            author:'鹿晗',
+            url:'https://gcore.jsdelivr.net/gh/mikeytki/CDN@main/img/诺言-鹿晗.mp3',
+            pic:'https://y.qq.com/music/photo_new/T002R300x300M000000MGbCx0EUuMk_1.jpg?max_age=2592000',
+            lrc:''
+          },
+          {
+            title: '我不好',
+            author:'张艺兴',
+            url:'https://gcore.jsdelivr.net/gh/mikeytki/CDN/img/我不好-张艺兴.mp3',
+            pic:'https://y.qq.com/music/photo_new/T002R300x300M000002e7tc70jbSUj_2.jpg?max_age=2592000',
+            lrc:'https://gcore.jsdelivr.net/gh/mikeytki/CDN@main/img/%E6%88%91%E4%B8%8D%E5%A5%BD%20-%20%E5%BC%A0%E8%89%BA%E5%85%B4.lrc'
+          },
+          {
+            title: '晴天',
+            author: '周杰伦',
+            url: 'https://cdn.jsdmirror.com/gh/mikeytki/CDN/img/晴天-周杰伦.mp3',
+            pic: 'https://y.qq.com/music/photo_new/T002R300x300M000000MkMni19ClKG_5.jpg?max_age=2592000',
+            lrc: ''
+          },
+          {
+            title: '七里香',
+            author: '周杰伦',
+            url: 'https://gcore.jsdelivr.net/gh/mikeytki/CDN@main/img/七里香-周杰伦.mp3',
+            pic: 'https://y.qq.com/music/photo_new/T002R300x300M000003DFRzD192KKD_1.jpg?max_age=2592000',
+            lrc: ''
+          },
+          {
+            title: '给我一首歌的时间',
+            author: '周杰伦',
+            url: 'https://echeverra.cn/wp-content/uploads/2021/06/周杰伦-给我一首歌的时间.mp3',
+            pic: 'https://echeverra.cn/wp-content/uploads/2021/06/周杰伦-给我一首歌的时间-mp3-image.png',
+            lrc: ''
+          },
+          {
+            title: '发如雪',
+            author:'周杰伦',
+            url:'https://gcore.jsdelivr.net/gh/mikeytki/CDN/img/发如雪-周杰伦.mp3',
+            pic:'https://echeverra.cn/wp-content/static/jayChou/2005-11月的萧邦/xb.jpg',
+            lrc: 'https://npm.elemecdn.com/anzhiyu-music@1.0.3/发如雪/发如雪.lrc'
+          }
+        ]
+    });
+</script>  
+-->
+
+  <!-- <script src="https://cdn.jsdelivr.net/npm/meting@2.0.1/dist/Meting.min.js"></script> Meting的依赖 -->
+    <!-- <meting-js
+      server="netease"
+      type="playlist"
+      autoplay=false 
+      lrc-type=1
+      fixed=true
+      id="4926587734" 
+      theme="#ad7a86">
+  </meting-js> -->
+<!--   <script src="https://cdn.bootcss.com/jquery/3.1.1/jquery.min.js"></script>
+  <script src="https://cdn.bootcss.com/jquery.pjax/1.9.6/jquery.pjax.min.js"></script>
+-->
+
+
+
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/aplayer/dist/APlayer.min.css">
+<script src="https://cdn.jsdelivr.net/npm/aplayer/dist/APlayer.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/meting@2/dist/Meting.min.js"></script>
+
+<div id="cc-fab" onclick="toggleControlCenter()">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="12" cy="12" r="10"></circle>
+    <line x1="12" y1="8" x2="12" y2="16"></line>
+    <line x1="8" y1="12" x2="16" y2="12"></line>
+  </svg>
+</div>
+
+<div id="cc-panel">
+  <div class="cc-card cc-music">
+    <meting-js 
+      server="netease" 
+      type="playlist" 
+      id="2139281619"
+      theme="var(--theme)" 
+      preload="none"
+      autoplay="false"
+      list-folded="true"
+      order="random">
+    </meting-js>
+  </div>
+
+  <div class="cc-monitor">
+    <div class="cc-stat">
+      <div class="cc-stat-label">RAM</div>
+      <div class="cc-stat-value" id="cc-memory">--</div>
+    </div>
+    <div class="cc-stat">
+      <div class="cc-stat-label">Load</div>
+      <div class="cc-stat-value" id="cc-load">--</div>
+    </div>
+  </div>
+
+  <div class="cc-nav">
+    <a href="/" class="cc-nav-item">🏠 首页</a>
+    <a href="/archives/" class="cc-nav-item">📂 归档</a>
+    <a href="/wiki/" class="cc-nav-item">📚 Wiki</a>
+    <a href="/about/" class="cc-nav-item">👨‍💻 关于</a>
+    <a href="/player/" class="cc-nav-item">🎵 music</a>
+  </div>
+</div>
+
+<style>
+  /* 悬浮球样式 */
+  #cc-fab {
+    position: fixed;
+    z-index: 999999;
+    bottom: 20px; 
+    right: 20px;
+    width: 48px;
+    height: 48px;
+    background: var(--card); 
+    color: var(--text-p1);
+    border: 1px solid var(--block-border);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    transition: all 0.3s ease;
+  }
+  #cc-fab:hover { 
+    transform: scale(1.1) rotate(90deg); 
+    background: var(--block-hover);
+  }
+  #cc-fab svg { width: 24px; height: 24px; }
+
+  /* 面板样式 */
+  #cc-panel {
+    position: fixed;
+    bottom: 80px;
+    right: 20px;
+    width: 300px;
+    background: var(--site-bg); 
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border-radius: var(--border-radius-card-l, 16px);
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    z-index: 999998;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.1);
+    border: 1px solid var(--block-border);
+    opacity: 0;
+    transform: translateY(20px) scale(0.95);
+    pointer-events: none;
+    transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+  
+  #cc-panel.active { opacity: 1; transform: translateY(0) scale(1); pointer-events: all; }
+
+  /* 卡片通用样式 */
+  .cc-card { 
+    background: var(--card);
+    border-radius: var(--border-radius-card, 12px); 
+    padding: 10px; 
+    border: 1px solid var(--block-border);
+  }
+
+  /* 修复音乐卡片高度和背景 */
+  .cc-music { 
+    overflow: hidden; 
+    min-height: 80px; 
+    display:flex; 
+    align-items:center; 
+    justify-content: center;
+  }
+  .cc-music meting-js { width: 100%; }
+  /* 强制覆盖 APlayer 默认样式，让它透明融入 */
+  .cc-music .aplayer { margin: 0; box-shadow: none; background: transparent; }
+  .cc-music .aplayer .aplayer-body { background: transparent; }
+  .cc-music .aplayer .aplayer-info { border: none; }
+  .cc-music .aplayer .aplayer-list ol li { border-top: 1px solid var(--block-border); }
+  .cc-music .aplayer .aplayer-list ol li:hover { background: var(--block-hover); }
+  .cc-music .aplayer .aplayer-list ol li.aplayer-list-light { background: var(--block-hover); }
+  .cc-music .aplayer .aplayer-info .aplayer-music .aplayer-title { color: var(--text-p1); }
+  .cc-music .aplayer .aplayer-info .aplayer-music .aplayer-author { color: var(--text-p3); }
+  
+  .cc-monitor { display: flex; gap: 8px; }
+  .cc-stat { 
+    flex: 1; 
+    background: var(--block);
+    border-radius: 8px; 
+    padding: 8px; 
+    text-align: center; 
+  }
+  .cc-stat-label { font-size: 10px; color: var(--text-p3); margin-bottom: 2px; }
+  .cc-stat-value { font-size: 14px; font-weight: bold; color: var(--text-p1); font-family: monospace; }
+  
+  .cc-nav { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .cc-nav-item { 
+    background: var(--block); 
+    border-radius: 8px; 
+    padding: 8px; 
+    text-align: center; 
+    font-size: 12px; 
+    color: var(--text-p1) !important; 
+    text-decoration: none; 
+    transition: background 0.2s;
+  }
+  .cc-nav-item:hover { background: var(--block-hover); }
+</style>
+
+<script>
+  function toggleControlCenter() {
+    var p = document.getElementById('cc-panel');
+    var f = document.getElementById('cc-fab');
+    if(p) {
+      p.classList.toggle('active');
+      f.style.transform = p.classList.contains('active') ? 'rotate(45deg)' : 'rotate(0)';
+    }
+  }
+
+  setInterval(() => {
+    var m = document.getElementById('cc-memory');
+    if(m && performance && performance.memory) {
+      m.innerText = (performance.memory.usedJSHeapSize / 1024 / 1024).toFixed(1) + ' MB';
+    }
+    var l = document.getElementById('cc-load');
+    if(l && window.performance && window.performance.timing) {
+      l.innerText = (window.performance.timing.loadEventEnd - window.performance.timing.navigationStart) + 'ms';
+    }
+  }, 2000);
+</script><div class="main-mask" onclick="sidebar.dismiss()"></div></div><aside class="l_right">
+<div class="widgets">
+
+
+
+<widget class="widget-wrapper toc" id="data-toc" collapse="false"><div class="widget-header dis-select"><span class="name">本文目录</span><a class="cap-action" onclick="sidebar.toggleTOC()" ><svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6h11m-11 6h11m-11 6h11M4 6h1v4m-1 0h2m0 8H4c0-1 2-2 2-3s-1-1.5-2-1"/></svg></a></div><div class="widget-body"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link"><span class="toc-text">一、数据中心网络演进</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link"><span class="toc-text">1.1 传统三层架构的局限</span></a></li><li class="toc-item toc-level-3"><a class="toc-link"><span class="toc-text">1.2 Spine-Leaf架构优势</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link"><span class="toc-text">二、Underlay网络设计</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link"><span class="toc-text">2.1 物理拓扑规划</span></a></li><li class="toc-item toc-level-3"><a class="toc-link"><span class="toc-text">2.2 Spine交换机配置</span></a></li><li class="toc-item toc-level-3"><a class="toc-link"><span class="toc-text">2.3 Leaf交换机配置</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link"><span class="toc-text">三、VXLAN Overlay网络</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link"><span class="toc-text">3.1 VXLAN基础概念</span></a></li><li class="toc-item toc-level-3"><a class="toc-link"><span class="toc-text">3.2 VXLAN配置</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link"><span class="toc-text">四、BGP EVPN控制平面</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link"><span class="toc-text">4.1 EVPN路由类型</span></a></li><li class="toc-item toc-level-3"><a class="toc-link"><span class="toc-text">4.2 BGP EVPN配置</span></a></li><li class="toc-item toc-level-3"><a class="toc-link"><span class="toc-text">4.3 分布式网关配置</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link"><span class="toc-text">五、多租户隔离</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link"><span class="toc-text">5.1 VRF隔离配置</span></a></li><li class="toc-item toc-level-3"><a class="toc-link"><span class="toc-text">5.2 服务链集成</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link"><span class="toc-text">六、高可用设计</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link"><span class="toc-text">6.1 M-LAG多活网关</span></a></li><li class="toc-item toc-level-3"><a class="toc-link"><span class="toc-text">6.2 BFD快速检测</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link"><span class="toc-text">七、监控与运维</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link"><span class="toc-text">7.1 常用查看命令</span></a></li><li class="toc-item toc-level-3"><a class="toc-link"><span class="toc-text">7.2 故障排查</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link"><span class="toc-text">八、设计最佳实践</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link"><span class="toc-text">8.1 规划建议</span></a></li><li class="toc-item toc-level-3"><a class="toc-link"><span class="toc-text">8.2 部署检查清单</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link"><span class="toc-text">九、总结</span></a></li></ol></div><div class="widget-footer">
+
+<a class="top" onclick="util.scrollTop()"><svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 12c0-4.714 0-7.071 1.464-8.536C4.93 2 7.286 2 12 2c4.714 0 7.071 0 8.535 1.464C22 4.93 22 7.286 22 12c0 4.714 0 7.071-1.465 8.535C19.072 22 16.714 22 12 22s-7.071 0-8.536-1.465C2 19.072 2 16.714 2 12Z"/><path stroke-linecap="round" stroke-linejoin="round" d="m9 15.5l3-3l3 3m-6-4l3-3l3 3"/></g></svg><span>回到顶部</span></a></div></widget>
+</div></aside><div class='float-panel blur'>
+  <button type='button' style='display:none' class='laptop-only rightbar-toggle mobile' onclick='sidebar.rightbar()'>
+    <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6h11m-11 6h11m-11 6h11M4 6h1v4m-1 0h2m0 8H4c0-1 2-2 2-3s-1-1.5-2-1"/></svg>
+  </button>
+  <button type='button' style='display:none' class='mobile-only leftbar-toggle mobile' onclick='sidebar.leftbar()'>
+    <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 11c0-3.771 0-5.657 1.172-6.828C4.343 3 6.229 3 10 3h4c3.771 0 5.657 0 6.828 1.172C22 5.343 22 7.229 22 11v2c0 3.771 0 5.657-1.172 6.828C19.657 21 17.771 21 14 21h-4c-3.771 0-5.657 0-6.828-1.172C2 18.657 2 16.771 2 13z"/><path id="sep" stroke-linecap="round" d="M5.5 10h6m-5 4h4m4.5 7V3"/></g></svg>
+  </button>
+</div>
+</div><div class="scripts">
+<script type="text/javascript">
+  const ctx = {
+    date_suffix: {
+      just: `刚刚`,
+      min: `分钟前`,
+      hour: `小时前`,
+      day: `天前`,
+    },
+    root : `/`,
+  };
+
+  // required plugins (only load if needs)
+  if (`local_search`) {
+    ctx.search = {};
+    ctx.search.service = `local_search`;
+    if (ctx.search.service == 'local_search') {
+      let service_obj = Object.assign({}, `{"field":"all","path":"/search.json","content":true,"sort":"-date"}`);
+      ctx.search[ctx.search.service] = service_obj;
+    }
+  }
+  const def = {
+    avatar: `https://gcore.jsdelivr.net/gh/cdn-x/placeholder@1.0.12/avatar/round/3442075.svg`,
+    cover: `https://gcore.jsdelivr.net/gh/cdn-x/placeholder@1.0.12/cover/76b86c0226ffd.svg`,
+  };
+  const deps = {
+    jquery: `https://cdn.bootcdn.net/ajax/libs/jquery/3.7.1/jquery.min.js`,
+    marked: `https://cdn.bootcdn.net/ajax/libs/marked/4.0.18/marked.min.js`
+  }
+  
+
+</script>
+
+<script type="text/javascript">
+  const utils = {
+    // 懒加载 css https://github.com/filamentgroup/loadCSS
+    css: (href, before, media, attributes) => {
+      var doc = window.document;
+      var ss = doc.createElement("link");
+      var ref;
+      if (before) {
+        ref = before;
+      } else {
+        var refs = (doc.body || doc.getElementsByTagName("head")[0]).childNodes;
+        ref = refs[refs.length - 1];
+      }
+      var sheets = doc.styleSheets;
+      if (attributes) {
+        for (var attributeName in attributes) {
+          if (attributes.hasOwnProperty(attributeName)) {
+            ss.setAttribute(attributeName, attributes[attributeName]);
+          }
+        }
+      }
+      ss.rel = "stylesheet";
+      ss.href = href;
+      ss.media = "only x";
+      function ready(cb) {
+        if (doc.body) {
+          return cb();
+        }
+        setTimeout(function () {
+          ready(cb);
+        });
+      }
+      ready(function () {
+        ref.parentNode.insertBefore(ss, before ? ref : ref.nextSibling);
+      });
+      var onloadcssdefined = function (cb) {
+        var resolvedHref = ss.href;
+        var i = sheets.length;
+        while (i--) {
+          if (sheets[i].href === resolvedHref) {
+            return cb();
+          }
+        }
+        setTimeout(function () {
+          onloadcssdefined(cb);
+        });
+      };
+      function loadCB() {
+        if (ss.addEventListener) {
+          ss.removeEventListener("load", loadCB);
+        }
+        ss.media = media || "all";
+      }
+      if (ss.addEventListener) {
+        ss.addEventListener("load", loadCB);
+      }
+      ss.onloadcssdefined = onloadcssdefined;
+      onloadcssdefined(loadCB);
+      return ss;
+    },
+
+    js: (src, opt) => new Promise((resolve, reject) => {
+      var script = document.createElement('script');
+      if (src.startsWith('/')){
+        src = ctx.root + src.substring(1);
+      }
+      script.src = src;
+      if (opt) {
+        for (let key of Object.keys(opt)) {
+          script[key] = opt[key]
+        }
+      } else {
+        // 默认异步，如果需要同步，第二个参数传入 {} 即可
+        script.async = true
+      }
+      script.onerror = reject
+      script.onload = script.onreadystatechange = function() {
+        const loadState = this.readyState
+        if (loadState && loadState !== 'loaded' && loadState !== 'complete') return
+        script.onload = script.onreadystatechange = null
+        resolve()
+      }
+      document.head.appendChild(script)
+    }),
+
+    jq: (fn) => {
+      if (typeof jQuery === 'undefined') {
+        utils.js(deps.jquery).then(fn)
+      } else {
+        fn()
+      }
+    },
+    
+    onLoading: (el) => {
+      if (el) {
+        $(el).append('<div class="loading-wrap"><svg xmlns="http://www.w3.org/2000/svg" width="2em" height="2em" preserveAspectRatio="xMidYMid meet" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2"><path stroke-dasharray="60" stroke-dashoffset="60" stroke-opacity=".3" d="M12 3C16.9706 3 21 7.02944 21 12C21 16.9706 16.9706 21 12 21C7.02944 21 3 16.9706 3 12C3 7.02944 7.02944 3 12 3Z"><animate fill="freeze" attributeName="stroke-dashoffset" dur="1.3s" values="60;0"/></path><path stroke-dasharray="15" stroke-dashoffset="15" d="M12 3C16.9706 3 21 7.02944 21 12"><animate fill="freeze" attributeName="stroke-dashoffset" dur="0.3s" values="15;0"/><animateTransform attributeName="transform" dur="1.5s" repeatCount="indefinite" type="rotate" values="0 12 12;360 12 12"/></path></g></svg></div>');
+      }
+    },
+    onLoadSuccess: (el) => {
+      if (el) {
+        $(el).find('.loading-wrap').remove();
+      }
+    },
+    onLoadFailure: (el) => {
+      if (el) {
+        $(el).find('.loading-wrap svg').remove();
+        $(el).find('.loading-wrap').append('<svg xmlns="http://www.w3.org/2000/svg" width="2em" height="2em" preserveAspectRatio="xMidYMid meet" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><path stroke-dasharray="60" stroke-dashoffset="60" d="M12 3L21 20H3L12 3Z"><animate fill="freeze" attributeName="stroke-dashoffset" dur="0.5s" values="60;0"/></path><path stroke-dasharray="6" stroke-dashoffset="6" d="M12 10V14"><animate fill="freeze" attributeName="stroke-dashoffset" begin="0.6s" dur="0.2s" values="6;0"/></path></g><circle cx="12" cy="17" r="1" fill="currentColor" fill-opacity="0"><animate fill="freeze" attributeName="fill-opacity" begin="0.8s" dur="0.4s" values="0;1"/></circle></svg>');
+        $(el).find('.loading-wrap').addClass('error');
+      }
+    },
+    request: (el, url, callback, onFailure) => {
+      let retryTimes = 3;
+      utils.onLoading(el);
+      function req() {
+        return new Promise((resolve, reject) => {
+          let status = 0; // 0 等待 1 完成 2 超时
+          let timer = setTimeout(() => {
+            if (status === 0) {
+              status = 2;
+              timer = null;
+              reject('请求超时');
+              if (retryTimes == 0) {
+                onFailure();
+              }
+            }
+          }, 5000);
+          fetch(url).then(function(response) {
+            if (status !== 2) {
+              clearTimeout(timer);
+              resolve(response);
+              timer = null;
+              status = 1;
+            }
+            if (response.ok) {
+              return response.json();
+            }
+            throw new Error('Network response was not ok.');
+          }).then(function(data) {
+            retryTimes = 0;
+            utils.onLoadSuccess(el);
+            callback(data);
+          }).catch(function(error) {
+            if (retryTimes > 0) {
+              retryTimes -= 1;
+              setTimeout(() => {
+                req();
+              }, 5000);
+            } else {
+              utils.onLoadFailure(el);
+              onFailure();
+            }
+          });
+        });
+      }
+      req();
+    },
+  };
+</script>
+
+<script>
+  const sidebar = {
+    leftbar: () => {
+      if (l_body) {
+        l_body.toggleAttribute('leftbar');
+        l_body.removeAttribute('rightbar');
+      }
+    },
+    rightbar: () => {
+      if (l_body) {
+        l_body.toggleAttribute('rightbar');
+        l_body.removeAttribute('leftbar');
+      }
+    },
+    dismiss: () => {
+      if (l_body) {
+        l_body.removeAttribute('leftbar');
+        l_body.removeAttribute('rightbar');
+      }
+    },
+    toggleTOC: () => {
+      document.querySelector('#data-toc').classList.toggle('collapse');
+    }
+  }
+</script>
+
+<!-- required -->
+<script src="/js/main.js?v=1.28.1" async></script>
+
+<!-- optional -->
+
+
+
+<script defer>
+  window.addEventListener('DOMContentLoaded', (event) => {
+    ctx.services = Object.assign({}, JSON.parse(`{"mdrender":{"js":"/js/services/mdrender.js"},"siteinfo":{"js":"/js/services/siteinfo.js","api":null},"ghinfo":{"js":"/js/services/ghinfo.js"},"sites":{"js":"/js/services/sites.js"},"friends":{"js":"/js/services/friends.js"},"timeline":{"js":"/js/services/timeline.js"},"fcircle":{"js":"/js/services/fcircle.js"},"weibo":{"js":"/js/services/weibo.js"},"memos":{"js":"/js/services/memos.js"}}`));
+    for (let id of Object.keys(ctx.services)) {
+      const js = ctx.services[id].js;
+      if (id == 'siteinfo') {
+        ctx.cardlinks = document.querySelectorAll('a.link-card[cardlink]');
+        if (ctx.cardlinks?.length > 0) {
+          utils.js(js, { defer: true }).then(function () {
+            setCardLink(ctx.cardlinks);
+          });
+        }
+      } else {
+        const els = document.getElementsByClassName(`ds-${id}`);
+        if (els?.length > 0) {
+          utils.jq(() => {
+            if (id == 'timeline' || 'memos' || 'marked') {
+              utils.js(deps.marked).then(function () {
+                utils.js(js, { defer: true });
+              });
+            } else {
+              utils.js(js, { defer: true });
+            }
+          });
+        }
+      }
+    }
+  });
+</script>
+
+<script>
+  window.addEventListener('DOMContentLoaded', (event) => {
+    ctx.search = {
+      path: `/search.json`,
+    }
+    utils.js('/js/search/local-search.js', { defer: true });
+  });
+</script><script>
+  window.FPConfig = {
+    delay: 0,
+    ignoreKeywords: [],
+    maxRPS: 5,
+    hoverDelay: 25
+  };
+</script>
+<script defer src="https://cdn.bootcdn.net/ajax/libs/flying-pages/2.1.2/flying-pages.min.js"></script><script>
+  ctx.fancybox = {
+    selector: `.timenode p>img`,
+    css: `https://cdn.bootcdn.net/ajax/libs/fancyapps-ui/5.0.22/fancybox/fancybox.min.css`,
+    js: `https://cdn.bootcdn.net/ajax/libs/fancyapps-ui/5.0.22/fancybox/fancybox.umd.min.js`
+  };
+  var selector = '[data-fancybox]:not(.error)';
+  if (ctx.fancybox.selector) {
+    selector += `, ${ctx.fancybox.selector}`
+  }
+  var needFancybox = document.querySelectorAll(selector).length !== 0;
+  if (!needFancybox) {
+    const els = document.getElementsByClassName('ds-memos');
+    if (els != undefined && els.length > 0) {
+      needFancybox = true;
+    }
+  }
+  if (needFancybox) {
+    utils.css(ctx.fancybox.css);
+    utils.js(ctx.fancybox.js, { defer: true }).then(function () {
+      Fancybox.bind(selector, {
+        hideScrollbar: false,
+        Thumbs: {
+          autoStart: false,
+        },
+        caption: (fancybox, slide) => {
+          return slide.triggerEl.alt || slide.triggerEl.dataset.caption || null
+        }
+      });
+    })
+  }
+</script>
+<script>
+  window.addEventListener('DOMContentLoaded', (event) => {
+    const swiper_api = document.getElementById('swiper-api');
+    if (swiper_api != undefined) {
+      utils.css(`https://unpkg.com/swiper@10.3.1/swiper-bundle.min.css`);
+      utils.js(`https://unpkg.com/swiper@10.3.1/swiper-bundle.min.js`, { defer: true }).then(function () {
+        const effect = swiper_api.getAttribute('effect') || '';
+        var swiper = new Swiper('.swiper#swiper-api', {
+          slidesPerView: 'auto',
+          spaceBetween: 8,
+          centeredSlides: true,
+          effect: effect,
+          rewind: true,
+          pagination: {
+            el: '.swiper-pagination',
+            clickable: true,
+          },
+          navigation: {
+            nextEl: '.swiper-button-next',
+            prevEl: '.swiper-button-prev',
+          },
+        });
+      })
+    }
+  });
+</script>
+
+<script src="https://unpkg.zhimg.com/jquery@latest/dist/jquery.min.js"></script>  
+<link rel="stylesheet" href="https://gcore.jsdelivr.net/npm/katex@0.16.4/dist/katex.min.css" integrity="sha384-vKruj+a13U8yHIkAyGgK1J3ArTLzrFGBbBc0tDp4ad/EyewESeXE/Iv67Aj8gKZ0" crossorigin="anonymous">
+<script defer src="https://gcore.jsdelivr.net/npm/katex@0.16.4/dist/katex.min.js" integrity="sha384-PwRUT/YqbnEjkZO0zZxNqcxACrXe+j766U2amXcgMg5457rve2Y7I6ZJSm2A0mS4" crossorigin="anonymous"></script>
+<script defer src="https://gcore.jsdelivr.net/npm/katex@0.16.4/dist/contrib/auto-render.min.js" integrity="sha384-+VBxd3r6XgURycqtZ117nYw44OOcIax56Z4dCRWbxyPt0Koah1uHoK0o4+/RRE05" crossorigin="anonymous"onload="renderMathInElement(document.body);"></script>
+<script defer type="text/javascript" src="https://cdn.jsdelivr.net/npm/mermaid@v9/dist/mermaid.min.js"></script>
+<script>
+  window.addEventListener('DOMContentLoaded', (event) => {
+    var mermaid_config = {
+      startOnLoad: true,
+      theme:
+        "" == "auto" &&
+          window.matchMedia("(prefers-color-scheme: dark)").matches
+          ? "dark"
+          : "dark",
+      logLevel: 3,
+      themeVariables: {
+        darkMode: true
+      },
+      flowchart: {
+        useMaxWidth: false,
+        htmlLabels: true,
+        curve: "linear"
+      },
+      gantt: {
+        axisFormat: "%Y/%m/%d"
+      },
+      sequence: {
+        actorMargin: 50
+      }
+    }
+    mermaid.initialize(mermaid_config);
+  });
+</script><script>
+  document.addEventListener('DOMContentLoaded', function () {
+    window.codeElements = document.querySelectorAll('.code');
+    if (window.codeElements.length > 0) {
+      ctx.copycode = {
+        default_text: `Copy`,
+        success_text: `Copied`,
+        toast: `复制成功`,
+      };
+      utils.js('/js/plugins/copycode.js');
+    }
+  });
+</script>
+
+
+<!-- inject -->
+
+</div></body></html>

